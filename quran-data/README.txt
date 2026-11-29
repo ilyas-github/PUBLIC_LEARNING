@@ -56,3 +56,11 @@ Under the search box, next to the voice-language selector, the page shows a stat
         Keep index.html and the data folder together, and open the page from a web address
         (for example GitHub Pages) or from a browser, not from a file-manager preview.
 If search ever seems dead, read this line first and tell me what it says.
+
+Display notes (page v4)
+-----------------------
+Each ayah shows word cards with one short meaning per word. Tapping a word that has a root
+shows the root, its meaning, and up to 4 related words with a short phrase from their ayah.
+The English / اردو switch (top right) changes glosses, meanings and translations together.
+Short word meanings are taken from "contextualEnglish" / "contextualUrdu". To override one,
+add "glossEn" and/or "glossUr" to that word in a surah file; the page uses them when present.

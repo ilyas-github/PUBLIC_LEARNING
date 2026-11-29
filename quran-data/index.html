@@ -54,19 +54,33 @@ h2{font-size:15px;color:var(--mut);margin:26px 0 8px}
 .ayah{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
 .atxt{font:clamp(26px,7vw,30px)/2.1 var(--ar);direction:rtl;text-align:right;margin:6px 0}
 .ayah .ref{display:inline-block}
-.words{display:flex;flex-wrap:wrap;gap:10px;direction:rtl;margin-top:14px}
-.w{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;background:var(--soft);border-radius:14px;padding:8px 16px;min-height:64px;font:600 clamp(28px,7.5vw,34px)/1.6 var(--ar);color:var(--ink)}
-.w small{display:block;font:600 15px/1.4 system-ui,sans-serif;color:var(--mut);direction:ltr;margin-top:2px}
-.w.nr{opacity:.65;cursor:default}
-.w.act{background:var(--acc);color:#fff}.w.act small{color:#fff}
 .slot{margin-top:6px}
+.words{display:flex;flex-wrap:wrap;gap:6px 4px;direction:rtl;margin-top:12px}
+.w{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:54px;padding:6px 8px 7px;border:1px solid transparent;border-radius:10px;color:var(--ink)}
+.w .aw{font:600 clamp(26px,7vw,30px)/1.5 var(--ar);direction:rtl}
+.w .gl{font:13px/1.25 system-ui,sans-serif;color:var(--mut);text-align:center;max-width:110px;direction:ltr}
+.w .gl.u{font:13px/1.8 var(--ur);direction:rtl}
+.w.wr{cursor:pointer;background:var(--card);border-color:var(--line);border-bottom:2px solid var(--acc)}
+.w.same{background:var(--soft)}.w.act{background:var(--soft);border-color:var(--acc)}
+.panel{margin:12px 0;padding:12px 14px;background:color-mix(in srgb,var(--soft) 35%,var(--card));border:1px solid var(--line);border-radius:14px}
+.prow{display:flex;align-items:center;gap:12px}.panel .rootAr{min-width:84px;font-size:30px}
+.ds{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.ds li{padding:9px 0;border-bottom:1px solid var(--line)}.ds li:last-child{border-bottom:0}
+.dt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ds .dw{font:700 24px/1.5 var(--ar);color:var(--acc)}
+.dm{flex:1;text-align:left;font:15px/1.6 system-ui,sans-serif}.dm.u{font:15px/1.9 var(--ur);direction:rtl;text-align:right}
+.dc{font:18px/1.9 var(--ar);direction:rtl;text-align:right;color:var(--mut);margin-top:2px}.dc b{color:var(--acc)}
+.tbtn{all:unset;display:block;margin:10px auto 0;padding:8px 18px;border:1px solid var(--line);border-radius:99px;background:var(--card);cursor:pointer;font-size:15px}
+.tr{margin:12px 0 0;line-height:1.7}.tr[hidden]{display:none}.tr.u{font:18px/2.2 var(--ur);direction:rtl;text-align:right}
+.tog{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}.tog button{all:unset;cursor:pointer;padding:4px 11px;font-size:14px}.tog button[aria-pressed=true]{background:var(--acc);color:#fff}
+.hr{display:flex;gap:12px;align-items:center}header{flex-wrap:wrap}
 @media(max-width:480px){.rootAr{min-width:84px;font-size:28px}}
 </style>
 </head>
 <body>
 <main>
 <header><h1>Quranic Root Finder · <span>جڑ تلاش</span></h1>
-<div class="themes" id="themes"></div></header>
+<div class="hr"><div class="tog" id="lang"></div><div class="themes" id="themes"></div></div></header>
 
 <div class="search">
  <input id="q" type="search" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ktb · كتب · 2:183 · سورہ بقرہ آیت 3" aria-label="Search root">
@@ -102,7 +116,7 @@ function loadSurahCb(n,done){
 
 <script id="app">
 (function(){
-var DB=[];var ready=false,failed=false;
+var DB=[];var ready=false,failed=false;var L='en';try{L=localStorage.getItem('qrf-lang')||'en'}catch(e){}
 var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var FIX={'ک':'ك','ی':'ي','ى':'ي','ے':'ي','ې':'ي','ہ':'ه','ھ':'ه','ۃ':'ه','ة':'ه','ں':'ن','ٹ':'ت','ڈ':'د','ڑ':'ر','پ':'ب','چ':'ج','ژ':'ز','ؤ':'و','ئ':'ي','أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ء':'ا'};
@@ -189,23 +203,23 @@ function search(q){
 }
 
 /* ---------- render ---------- */
-function card(r){
- return '<article class="card" data-k="'+r.key+'"><button class="head" aria-expanded="false"><div class="rootAr">'+esc(r.letters.join(' '))+'</div><div class="mean"><p class="ur" lang="ur">'+esc(r.ur||'—')+'</p><p class="en">'+esc(r.en||'—')+'</p></div><span class="chev" aria-hidden="true">▾</span></button><div class="body"></div></article>'
-}
-function body(r){var t=r.type?'<p class="none" lang="ur">'+esc(r.type)+'</p>':'';return t+body2(r)}
-function body2(r){
- if(!r.inst.length)return '<p class="none">No derived words recorded in the dataset for this root yet.</p>';
- return r.inst.map(function(i){
-  var h='<div class="grp">From the word <b>'+esc(i.word)+'</b> · '+esc(ref(i.ayah))+'</div>';
-  if(!i.d.length)return h+'<p class="none">No derived words recorded for this form in the dataset.</p>';
-  return h+i.d.map(function(d){return '<div class="der"><div class="dtop"><span class="dw">'+esc(d.word)+'</span><span class="ref">'+esc(ref(d.ayah))+'</span></div><p class="ctx" lang="ar">'+esc(d.contextPhrase||'')+'</p><p class="ur" lang="ur">'+esc(d.meaningUr||'')+'</p><p class="en">'+esc(d.meaningEn||'')+'</p></div>'}).join('')
- }).join('')
-}
+function cut(t,u){t=String(t||'').replace(/\[[^\]]*\]/g,'').replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim().split(/\s?\/\s?/)[0];if(u)t=t.split('،')[0];return t.trim()}
+function gloss(w){return L==='ur'?(w.glossUr||cut(w.contextualUrdu,1)):(w.glossEn||cut(w.contextualEnglish,0))}
+function dk(w){return AR(w).replace(/^(ال|و|ف|ب|ل)+(?=.{3})/,'')}
+function hl(c,w){var i=c.indexOf(w);return i<0?esc(c):esc(c.slice(0,i))+'<b>'+esc(w)+'</b>'+esc(c.slice(i+w.length))}
+function top4(r,own){var seen={},out=[],all=(own||[]).slice();if(!r.pool){r.pool=[];r.inst.forEach(function(i){i.d.forEach(function(d){r.pool.push(d)})})}
+ all.concat(r.pool).forEach(function(d){var k=dk(d.word);if(seen[k]||out.length>=4)return;seen[k]=1;out.push(d)});return out}
+function mline(o){return L==='ur'?'<p class="ur" lang="ur">'+esc(o.ur||'—')+'</p>':'<p class="en">'+esc(o.en||'—')+'</p>'}
+function dlist(r,own){var l=top4(r,own),u=L==='ur';if(!l.length)return '<p class="none">'+(u?'اس جڑ کے مشتق الفاظ ابھی درج نہیں۔':'No related words recorded for this root yet.')+'</p>';
+ return '<ul class="ds">'+l.map(function(d){return '<li><div class="dt"><span class="dw" lang="ar">'+esc(d.word)+'</span><span class="dm'+(u?' u':'')+'"'+(u?' lang="ur"':'')+'>'+esc(u?d.meaningUr:d.meaningEn)+'</span><span class="ref">'+esc(d.ayah)+'</span></div>'+(d.contextPhrase?'<div class="dc" lang="ar">'+hl(d.contextPhrase,d.word)+'</div>':'')+'</li>'}).join('')+'</ul>'}
+function body(r){return dlist(r)}
+function rootPanel(r,own){return '<div class="panel"><div class="prow"><span class="rootAr">'+esc(r.letters.join(' '))+'</span><div class="mean">'+mline(r)+'</div></div>'+dlist(r,own)+'</div>'}
+function card(r){return '<article class="card" data-k="'+r.key+'"><button class="head" aria-expanded="false"><div class="rootAr">'+esc(r.letters.join(' '))+'</div><div class="mean">'+mline(r)+'</div><span class="chev" aria-hidden="true">▾</span></button><div class="body"></div></article>'}
 var NOTE={prefix:'Roots starting with these letters — keep going…',word:'Matched by derived word — this word belongs to:',meaning:'Matched by meaning:'};
-function ayahBlock(a){
- var ws=(a.words||[]).map(function(w){var k=AR(w.root||''),ok=k.length===3&&MAP[k];return '<button class="w'+(ok?'':' nr')+'"'+(ok?' data-k="'+k+'"':' disabled')+'>'+esc(w.word)+'<small>'+esc(ok?MAP[k].letters.join(' '):(w.pos||''))+'</small></button>'}).join('');
- return '<section class="ayah"><span class="ref">'+esc(ref(a.ayahKey))+'</span><p class="atxt" lang="ar">'+esc(a.arabicText||'')+'</p><p class="ur" lang="ur">'+esc(a.urduTranslation||'')+'</p><p class="en">'+esc(a.englishTranslation||'')+'</p><div class="words">'+ws+'</div><div class="slot"></div></section>'
-}
+var AY={};
+function ayahBlock(a){AY[a.ayahKey]=a;var u=L==='ur';
+ var ws=(a.words||[]).map(function(w,i){var k=AR(w.root||''),ok=k.length===3&&MAP[k];return '<button class="w '+(ok?'wr':'nr')+'"'+(ok?' data-k="'+k+'" data-i="'+i+'"':' disabled')+'><span class="aw" lang="ar">'+esc(w.word)+'</span><span class="gl'+(u?' u':'')+'"'+(u?' lang="ur"':'')+'>'+esc(gloss(w))+'</span></button>'}).join('');
+ return '<section class="ayah" data-a="'+esc(a.ayahKey)+'"><span class="ref">'+esc(ref(a.ayahKey))+'</span><div class="words">'+ws+'</div><div class="slot"></div><button class="tbtn">'+(u?'ترجمہ دکھائیں':'Show translation')+'</button><p class="tr'+(u?' u':'')+'" hidden'+(u?' lang="ur"':'')+'>'+esc(u?a.urduTranslation:a.englishTranslation)+'</p></section>'}
 var PG={list:[],n:0};
 function more(){var c=PG.list.slice(PG.n,PG.n+30);PG.n+=c.length;$('ayl').insertAdjacentHTML('beforeend',c.map(ayahBlock).join(''));$('more').style.display=PG.n>=PG.list.length?'none':''}
 function show(res,q){
@@ -232,9 +246,12 @@ function toggle(c,flip){
 $('results').addEventListener('click',function(e){
  var h=e.target.closest('.head');if(h){toggle(h.parentNode);return}
  if(e.target.closest('#more')){more();return}
- var w=e.target.closest('.w');if(w&&w.dataset.k){var sl=w.closest('.ayah').querySelector('.slot'),c=sl.firstChild;
-  if(c&&c.dataset.k===w.dataset.k){sl.innerHTML='';w.classList.remove('act');return}
-  [].forEach.call(w.parentNode.children,function(x){x.classList.remove('act')});w.classList.add('act');sl.innerHTML=card(MAP[w.dataset.k]);toggle(sl.firstChild)}
+ var tb2=e.target.closest('.tbtn');if(tb2){var tp=tb2.parentNode.querySelector('.tr'),uu=L==='ur';tp.hidden=!tp.hidden;tb2.textContent=tp.hidden?(uu?'ترجمہ دکھائیں':'Show translation'):(uu?'ترجمہ چھپائیں':'Hide translation');return}
+ var w=e.target.closest('.w.wr');if(w){var ay=w.closest('.ayah'),sl=ay.querySelector('.slot'),was=w.classList.contains('act');
+  [].forEach.call(ay.querySelectorAll('.w'),function(x){x.classList.remove('act');x.classList.remove('same')});
+  if(was){sl.innerHTML='';return}
+  w.classList.add('act');[].forEach.call(ay.querySelectorAll('.w.wr'),function(x){if(x!==w&&x.dataset.k===w.dataset.k)x.classList.add('same')});
+  sl.innerHTML=rootPanel(MAP[w.dataset.k],AY[ay.dataset.a].words[+w.dataset.i].derivatives)}
 });
 var qi=$('q');
 function run(){if(!ready){if(!failed&&qi.value)$('results').innerHTML='<p class="note">Still loading the dataset… / ڈیٹا ابھی لوڈ ہو رہا ہے…</p>';return}show(search(qi.value),qi.value)}
@@ -248,13 +265,16 @@ function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.s
 tb.innerHTML=TH.map(function(t){return '<button data-t="'+t[0]+'" style="background:'+t[1]+'" aria-label="Theme '+t[0]+'" aria-pressed="false"></button>'}).join('');
 tb.onclick=function(e){if(e.target.dataset.t)setTheme(e.target.dataset.t)};
 var saved='mint';try{saved=localStorage.getItem('qrf-theme')||'mint'}catch(e){}setTheme(saved);
+var lg=$('lang');lg.innerHTML='<button data-l="en">English</button><button data-l="ur">اردو</button>';
+function setLang(l){L=l;try{localStorage.setItem('qrf-lang',l)}catch(e){}[].forEach.call(lg.children,function(b){b.setAttribute('aria-pressed',b.dataset.l===l)});if(ready)run()}
+lg.onclick=function(e){if(e.target.dataset.l)setLang(e.target.dataset.l)};setLang(L);
 function fail(msg){failed=true;$('results').innerHTML='<p class="note">'+esc(msg)+'</p>';status(msg)}
 function finish(errs){
  try{build()}catch(x){fail('Could not build the search index: '+x.message);return}
  if(!LIST.length){fail('The dataset loaded but contains no roots. '+errs.join('; '));return}
  ready=true;window.__qrfOK=true;
  var ay=0,ver=0;DB.forEach(function(s){ay+=(s.ayahs||[]).length});(window.quranIndex||[]).forEach(function(e){if(e.version>ver)ver=e.version});
- status('Dataset ready: '+DB.length+' surah(s), '+ay+' ayahs, '+LIST.length+' roots · page v3 · data v'+ver+(errs.length?' · ⚠ '+errs.join('; '):''));
+ status('Dataset ready: '+DB.length+' surah(s), '+ay+' ayahs, '+LIST.length+' roots · page v4 · data v'+ver+(errs.length?' · ⚠ '+errs.join('; '):''));
  $('results').innerHTML=errs.length?'<p class="note">⚠ Some data could not be loaded: '+esc(errs.join('; '))+'. Search works for the data that did load.</p>':'';
  if(qi.value)run()
 }
