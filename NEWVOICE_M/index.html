@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f6f4ef">
+<meta name="referrer" content="no-referrer">
+<title>Suno &amp; Write — Voice Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f4ef;
+    --surface:#ffffff;
+    --surface-2:#efeae0;
+    --ink:#171717;
+    --muted:#6b665c;
+    --border:#e2dcd0;
+    --accent:#0f766e;
+    --accent-soft:#ccfbf1;
+    --accent-ink:#ffffff;
+    --gold:#b45309;
+    --gold-soft:#fef3c7;
+    --danger:#dc2626;
+    --danger-soft:#fee2e2;
+    --shadow:0 10px 30px rgba(15, 23, 42, 0.08);
+    --dock-bg:rgba(255,255,255,0.88);
+  }
+  body.dark{
+    --bg:#0f172a;
+    --surface:#1e293b;
+    --surface-2:#283548;
+    --ink:#f8fafc;
+    --muted:#94a3b8;
+    --border:#334155;
+    --accent:#10b981;
+    --accent-soft:#064e3b;
+    --accent-ink:#052e16;
+    --gold:#f59e0b;
+    --gold-soft:#3f2d0c;
+    --danger:#f87171;
+    --danger-soft:#450a0a;
+    --shadow:0 14px 36px rgba(0, 0, 0, 0.45);
+    --dock-bg:rgba(15,23,42,0.88);
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;padding:0;background:var(--bg);color:var(--ink)}
+  body{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    display:flex;
+    justify-content:center;
+    transition:background .25s ease, color .25s ease;
+  }
+
+  .app{
+    width:100%;
+    max-width:560px;
+    height:100dvh;
+    display:flex;
+    flex-direction:column;
+    background:var(--bg);
+    position:relative;
+    overflow:hidden;
+  }
+  @media (min-width:600px){
+    body{padding:16px 0}
+    .app{
+      height:calc(100dvh - 32px);
+      border-radius:28px;
+      border:1px solid var(--border);
+      box-shadow:var(--shadow);
+    }
+  }
+
+  /* Header */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:calc(12px + env(safe-area-inset-top)) 16px 10px;
+    gap:10px;
+    flex-shrink:0;
+  }
+  .brand{display:flex;align-items:center;gap:10px;direction:ltr}
+  .brand-dot{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--accent);
+    transition:all .2s ease;
+  }
+  .brand-dot.live{
+    background:var(--danger);
+    box-shadow:0 0 0 6px var(--danger-soft);
+    animation:pulse 1.3s infinite;
+  }
+  @keyframes pulse{
+    0%{transform:scale(.95);opacity:1}
+    50%{transform:scale(1.15);opacity:.75}
+    100%{transform:scale(.95);opacity:1}
+  }
+  .brand-title{font-size:17px;font-weight:700;letter-spacing:-0.01em}
+  .brand-sub{font-size:12px;color:var(--muted)}
+
+  .icon-row{display:flex;gap:6px;direction:ltr}
+  .icon-btn{
+    width:40px;height:40px;border-radius:12px;
+    border:1px solid var(--border);
+    background:var(--surface);color:var(--ink);
+    display:grid;place-items:center;
+    font-size:16px;cursor:pointer;
+    transition:transform .12s ease, background .2s ease;
+  }
+  .icon-btn:active{transform:scale(.93)}
+
+  /* Segmented Language Switcher */
+  .lang-wrap{padding:0 16px 10px;flex-shrink:0}
+  .segmented{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    background:var(--surface-2);
+    border-radius:14px;
+    padding:4px;
+    gap:4px;
+    direction:ltr;
+  }
+  .seg-btn{
+    border:none;background:transparent;color:var(--muted);
+    border-radius:10px;padding:8px 6px;
+    font-size:14px;font-weight:600;cursor:pointer;
+    transition:all .18s ease;
+    font-family:'Inter','Noto Nastaliq Urdu','Amiri',sans-serif;
+  }
+  .seg-btn.active{
+    background:var(--surface);
+    color:var(--ink);
+    box-shadow:0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  /* Horizontal Quick Chips */
+  .chips-scroll{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    overflow-x:auto;
+    padding:0 16px 10px;
+    scrollbar-width:none;
+    flex-shrink:0;
+    direction:ltr;
+  }
+  .chips-scroll::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--ink);
+    border-radius:999px;
+    padding:7px 14px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    white-space:nowrap;
+    transition:transform .1s ease, background .2s ease, border-color .2s ease;
+  }
+  .chip:active{transform:scale(.95)}
+  .chip.active-toggle{
+    background:var(--accent-soft);
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+  body.dark .chip.active-toggle{
+    color:#a7f3d0;
+  }
+  .chip.erab{
+    font-family:'Amiri',serif;
+    font-size:21px;
+    line-height:1;
+    padding:6px 12px;
+    min-width:42px;
+    justify-content:center;
+    background:var(--gold-soft);
+    border-color:transparent;
+    color:var(--gold);
+  }
+  .chip.danger{
+    color:var(--danger);
+    border-color:transparent;
+    background:var(--danger-soft);
+  }
+
+  /* Main Editor Card */
+  .editor-wrap{
+    flex:1;
+    min-height:0;
+    padding:0 16px;
+    display:flex;
+    flex-direction:column;
+  }
+  .editor-card{
+    flex:1;
+    min-height:0;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:22px;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    box-shadow:0 4px 16px rgba(0,0,0,0.03);
+  }
+  .editor-meta{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:8px 14px;
+    border-bottom:1px solid var(--border);
+    font-size:12px;
+    color:var(--muted);
+    direction:ltr;
+    gap:8px;
+  }
+  .font-mini{display:flex;align-items:center;gap:4px}
+  .mini-btn{
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:var(--ink);
+    border-radius:8px;
+    padding:3px 9px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  textarea{
+    flex:1;
+    width:100%;
+    border:none;
+    outline:none;
+    resize:none;
+    background:transparent;
+    color:var(--ink);
+    padding:16px 18px 24px;
+    font-size:26px;
+    line-height:2.0;
+    font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif;
+    -webkit-overflow-scrolling:touch;
+  }
+  textarea[lang="en-US"]{
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.55;
+  }
+  textarea[lang="ar-SA"]{
+    font-family:'Amiri','Traditional Arabic',serif;
+    line-height:2.0;
+  }
+  textarea::placeholder{color:var(--muted);opacity:.7}
+
+  /* Toast */
+  .toast{
+    position:absolute;
+    left:50%;
+    bottom:calc(104px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(10px);
+    background:var(--ink);
+    color:var(--bg);
+    padding:8px 16px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:600;
+    opacity:0;
+    pointer-events:none;
+    transition:all .22s ease;
+    white-space:nowrap;
+    z-index:20;
+    direction:ltr;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Bottom Thumb Dock */
+  .dock{
+    flex-shrink:0;
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:12px;
+    padding:12px 18px calc(14px + env(safe-area-inset-bottom));
+    background:var(--dock-bg);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-top:1px solid var(--border);
+    direction:ltr;
+  }
+  .dock-btn{
+    height:48px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--ink);
+    font-size:14px;
+    font-weight:600;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    cursor:pointer;
+    transition:transform .12s ease, background .2s ease;
+  }
+  .dock-btn:active{transform:scale(.96)}
+  .dock-btn.playing{
+    background:var(--gold-soft);
+    border-color:var(--gold);
+    color:var(--gold);
+  }
+  .mic-fab{
+    width:68px;
+    height:68px;
+    border-radius:50%;
+    border:none;
+    background:var(--accent);
+    color:var(--accent-ink);
+    font-size:28px;
+    display:grid;
+    place-items:center;
+    cursor:pointer;
+    box-shadow:0 8px 22px rgba(15,118,110,0.32);
+    transition:transform .14s ease, background .2s ease, box-shadow .2s ease;
+  }
+  body.dark .mic-fab{color:#052e16}
+  .mic-fab:active{transform:scale(.92)}
+  .mic-fab.listening{
+    background:var(--danger);
+    color:#fff;
+    box-shadow:0 0 0 8px var(--danger-soft), 0 8px 22px rgba(220,38,38,0.35);
+  }
+
+  /* Subtle voice hint line */
+  .hint-line{
+    text-align:center;
+    font-size:11px;
+    color:var(--muted);
+    padding:6px 16px 0;
+    direction:ltr;
+    flex-shrink:0;
+  }
+  .hide{display:none !important}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div id="liveDot" class="brand-dot"></div>
+      <div>
+        <div class="brand-title">Suno &amp; Write</div>
+        <div id="statusText" class="brand-sub">Ready to listen</div>
+      </div>
+    </div>
+    <div class="icon-row">
+      <button class="icon-btn" id="copyBtn" title="Copy text" aria-label="Copy text">📋</button>
+      <button class="icon-btn" id="saveBtn" title="Download .txt" aria-label="Save text">💾</button>
+      <button class="icon-btn" id="clearBtn" title="Clear text" aria-label="Clear text">🗑️</button>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <!-- Language Switcher -->
+  <div class="lang-wrap">
+    <div class="segmented" role="tablist" aria-label="Language">
+      <button class="seg-btn" data-lang="ur">اردو</button>
+      <button class="seg-btn" data-lang="en">English</button>
+      <button class="seg-btn" data-lang="ar">العربية</button>
+    </div>
+  </div>
+
+  <!-- Punctuation & Arabic E'rab Chips -->
+  <div class="chips-scroll" id="toolsRow">
+    <button class="chip" id="fullStopBtn">۔ Full Stop</button>
+    <button class="chip" id="newParaBtn">¶ New Paragraph</button>
+    <button class="chip active-toggle hide" id="autoErabToggle">✓ Auto E'rab</button>
+    <button class="chip erab hide" data-mark="&#x064E;" title="Fatha">ـَ</button>
+    <button class="chip erab hide" data-mark="&#x064F;" title="Damma">ـُ</button>
+    <button class="chip erab hide" data-mark="&#x0650;" title="Kasra">ـِ</button>
+    <button class="chip erab hide" data-mark="&#x0651;" title="Shadda">ـّ</button>
+    <button class="chip erab hide" data-mark="&#x0652;" title="Sukun">ـْ</button>
+    <button class="chip erab hide" data-mark="&#x064B;" title="Tanween Fath">ـً</button>
+    <button class="chip erab hide" data-mark="&#x064C;" title="Tanween Damm">ـٌ</button>
+    <button class="chip erab hide" data-mark="&#x064D;" title="Tanween Kasr">ـٍ</button>
+    <button class="chip erab hide" data-mark="&#x0670;" title="Alif Khanjariyya">ـٰ</button>
+    <button class="chip danger hide" id="stripErabBtn">Clear E'rab</button>
+  </div>
+
+  <!-- Main Text Area -->
+  <div class="editor-wrap">
+    <div class="editor-card">
+      <div class="editor-meta">
+        <span id="wordCount">0 words</span>
+        <div class="font-mini">
+          <button class="mini-btn" id="smallerBtn" aria-label="Smaller text">A−</button>
+          <span id="fontVal" style="min-width:26px;text-align:center">26</span>
+          <button class="mini-btn" id="biggerBtn" aria-label="Larger text">A+</button>
+        </div>
+      </div>
+      <textarea id="text" dir="rtl" lang="ur" placeholder="آپ کی بات یہاں لکھی جائے گی…"></textarea>
+    </div>
+  </div>
+
+  <div class="hint-line" id="hintLine">Voice: "period" · "new paragraph"</div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Bottom Thumb Dock -->
+  <div class="dock">
+    <button class="dock-btn" id="listenBtn">🔊 Listen</button>
+    <button class="mic-fab" id="micBtn" aria-label="Start or stop dictation">🎤</button>
+    <button class="dock-btn" id="pauseBtn" disabled>⏹ Stop</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  function lsGet(k,d){ try{ var v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+  var KEY = "urdu_dictation_v3";
+  var ta = document.getElementById('text');
+  var micBtn = document.getElementById('micBtn');
+  var listenBtn = document.getElementById('listenBtn');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var liveDot = document.getElementById('liveDot');
+  var statusText = document.getElementById('statusText');
+  var wordCountEl = document.getElementById('wordCount');
+  var hintLine = document.getElementById('hintLine');
+  var toastEl = document.getElementById('toast');
+  var themeBtn = document.getElementById('themeBtn');
+  var fontVal = document.getElementById('fontVal');
+  var autoErabToggle = document.getElementById('autoErabToggle');
+  var toastTimer = null;
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
+  }
+
+  function beep(freq, ms){
+    try{
+      var actx = new (window.AudioContext||window.webkitAudioContext)();
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = freq; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0.12, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + ms/1000);
+      o.start(); o.stop(actx.currentTime + ms/1000);
+    }catch(e){}
+  }
+
+  // Theme
+  function applyTheme(dark){
+    document.body.classList.toggle('dark', dark);
+    themeBtn.textContent = dark ? "☀️" : "🌙";
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0f172a' : '#f6f4ef');
+  }
+  applyTheme(lsGet('ud_hc','') === '1');
+  themeBtn.addEventListener('click', function(){
+    var dark = !document.body.classList.contains('dark');
+    applyTheme(dark);
+    lsSet('ud_hc', dark ? '1' : '');
+    beep(dark ? 820 : 520, 70);
+  });
+
+  // Autosave & Word Count
+  ta.value = lsGet(KEY, "");
+  var finalText = ta.value || "";
+  function updateCount(){
+    var t = ta.value.trim();
+    var n = t ? t.split(/\s+/).length : 0;
+    wordCountEl.textContent = n + (n === 1 ? " word" : " words");
+  }
+  var saveTimer = null;
+  function autosave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ lsSet(KEY, ta.value); }, 350);
+    updateCount();
+  }
+  ta.addEventListener('input', function(){ finalText = ta.value; autosave(); });
+  updateCount();
+
+  // Font Size
+  var fontSize = parseInt(lsGet(KEY+"_mobile_font","26"),10);
+  function setFont(px){
+    fontSize = Math.max(16, Math.min(54, Math.round(px)));
+    ta.style.fontSize = fontSize + "px";
+    fontVal.textContent = fontSize;
+    lsSet(KEY+"_mobile_font", String(fontSize));
+  }
+  document.getElementById('biggerBtn').addEventListener('click', function(){ setFont(fontSize + 3); });
+  document.getElementById('smallerBtn').addEventListener('click', function(){ setFont(fontSize - 3); });
+  setFont(fontSize);
+
+  // Quranic Auto E'rab Engine
+  var autoErabEnabled = lsGet("ud_auto_erab", "1") !== "0";
+  var quranVerses = [];
+  var quranReady = false;
+
+  function updateAutoErabUI(){
+    autoErabToggle.classList.toggle('active-toggle', autoErabEnabled);
+    autoErabToggle.textContent = autoErabEnabled ? "✓ Auto E'rab" : "Auto E'rab: OFF";
+  }
+  updateAutoErabUI();
+  autoErabToggle.addEventListener('click', function(){
+    autoErabEnabled = !autoErabEnabled;
+    lsSet("ud_auto_erab", autoErabEnabled ? "1" : "0");
+    updateAutoErabUI();
+    toast(autoErabEnabled ? "Auto Quranic E'rab ON" : "Auto Quranic E'rab OFF");
+  });
+
+  function stripDiacritics(str){
+    return (str || "").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "");
+  }
+  function normalizeArabicForMatch(str){
+    return stripDiacritics(str)
+      .replace(/[إأآاٱ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/[^\u0621-\u064A\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function loadQuranCorpus(){
+    try{
+      var raw = sessionStorage.getItem("quran_uthmani_v1");
+      if (raw){
+        var cached = JSON.parse(raw);
+        if (Array.isArray(cached) && cached.length > 6000){ buildIndex(cached); return; }
+      }
+    }catch(e){}
+    function buildIndex(ayahs){
+      quranVerses = ayahs.map(function(a){
+        var full = (a.text || "").trim();
+        var words = full.split(/\s+/).filter(Boolean);
+        var normWords = words.map(normalizeArabicForMatch);
+        return { full: full, words: words, normWords: normWords, normText: normWords.join(" ") };
+      });
+      quranReady = quranVerses.length > 0;
+    }
+    fetch("https://api.alquran.cloud/v1/quran/quran-uthmani")
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if (data && data.data && Array.isArray(data.data.surahs)){
+          var flat = [];
+          data.data.surahs.forEach(function(s){
+            (s.ayahs || []).forEach(function(ay){ flat.push({ text: ay.text }); });
+          });
+          try{ sessionStorage.setItem("quran_uthmani_v1", JSON.stringify(flat)); }catch(e){}
+          buildIndex(flat);
+        }
+      }).catch(function(){});
+  }
+  loadQuranCorpus();
+
+  function applyAutoQuranErab(spokenChunk){
+    if (!autoErabEnabled || !quranReady || !spokenChunk) return spokenChunk;
+    var normChunk = normalizeArabicForMatch(spokenChunk);
+    var chunkWords = normChunk.split(/\s+/).filter(Boolean);
+    if (!chunkWords.length) return spokenChunk;
+
+    for (var i = 0; i < quranVerses.length; i++){
+      if (quranVerses[i].normText === normChunk) return quranVerses[i].full;
+    }
+    var bestMatch = null;
+    for (var j = 0; j < quranVerses.length; j++){
+      var v = quranVerses[j], nw = v.normWords;
+      if (nw.length < chunkWords.length) continue;
+      for (var s = 0; s <= nw.length - chunkWords.length; s++){
+        var matches = 0;
+        for (var k = 0; k < chunkWords.length; k++){
+          if (nw[s + k] === chunkWords[k]) matches++;
+        }
+        var threshold = chunkWords.length <= 2 ? chunkWords.length : Math.ceil(chunkWords.length * 0.8);
+        if (matches >= threshold && (!bestMatch || matches > bestMatch.score)){
+          bestMatch = { score: matches, text: v.words.slice(s, s + chunkWords.length).join(" ") };
+        }
+      }
+    }
+    if (bestMatch) return bestMatch.text;
+    return spokenChunk;
+  }
+
+  // Languages
+  var LANGS = {
+    ur: { rec:"ur-PK", gtl:"ur", dir:"rtl", label:"اردو", stopChar:"۔", ph:"آپ کی بات یہاں لکھی جائے گی…", hint:'Say: "ختم" / "نقطہ"  ·  "نیا پیراگراف"' },
+    en: { rec:"en-US", gtl:"en", dir:"ltr", label:"English", stopChar:".", ph:"Tap the mic and start speaking…", hint:'Say: "period" / "full stop"  ·  "new paragraph"' },
+    ar: { rec:"ar-SA", gtl:"ar", dir:"rtl", label:"العربية", stopChar:".", ph:"تحدث بالعربية أو بالقرآن…", hint:'قل: "نقطة"  ·  "فقرة جديدة" / "سطر جديد"' }
+  };
+  var curLang = lsGet("ud_lang", "ur");
+  function L(){ return LANGS[curLang] || LANGS.ur; }
+
+  function applyLang(){
+    var l = L();
+    ta.dir = l.dir; ta.lang = l.rec; ta.placeholder = l.ph;
+    hintLine.textContent = l.hint;
+    var segs = document.querySelectorAll('.seg-btn');
+    for (var i = 0; i < segs.length; i++){
+      segs[i].classList.toggle('active', segs[i].getAttribute('data-lang') === curLang);
+    }
+    var isAr = curLang === 'ar';
+    autoErabToggle.classList.toggle('hide', !isAr);
+    document.getElementById('stripErabBtn').classList.toggle('hide', !isAr);
+    var erabs = document.querySelectorAll('.chip.erab');
+    for (var j = 0; j < erabs.length; j++){ erabs[j].classList.toggle('hide', !isAr); }
+    document.getElementById('fullStopBtn').textContent = (curLang === 'ur' ? '۔ ' : '. ') + 'Full Stop';
+  }
+
+  var segs = document.querySelectorAll('.seg-btn');
+  for (var s = 0; s < segs.length; s++){
+    segs[s].addEventListener('click', function(){
+      curLang = this.getAttribute('data-lang');
+      lsSet("ud_lang", curLang);
+      applyLang();
+      if (rec) rec.lang = L().rec;
+      toast("Language: " + L().label);
+      beep(880, 60);
+    });
+  }
+  applyLang();
+
+  // Punctuation Helpers & Voice Commands
+  function insertFullStop(){
+    var mark = L().stopChar, val = ta.value;
+    if (!val.trim()) return;
+    var trimmed = val.replace(/[ \t]+$/, "");
+    if (!/[.۔!?؟]$/.test(trimmed)) ta.value = trimmed + mark + " ";
+    else if (!/[ \n]$/.test(val)) ta.value = val + " ";
+    finalText = ta.value; autosave(); beep(740, 60);
+  }
+  function insertNewParagraph(){
+    var val = ta.value;
+    if (!val) return;
+    if (/\n\n$/.test(val)) return;
+    var base = val.replace(/[ \t]+$/, "");
+    ta.value = /\n$/.test(base) ? base + "\n" : base + "\n\n";
+    finalText = ta.value; autosave(); beep(660, 60);
+  }
+  document.getElementById('fullStopBtn').addEventListener('click', function(){ insertFullStop(); ta.focus(); });
+  document.getElementById('newParaBtn').addEventListener('click', function(){ insertNewParagraph(); ta.focus(); });
+
+  function processVoiceCommands(rawChunk){
+    var cleaned = (rawChunk || "").replace(/\s+/g, " ").trim();
+    if (!cleaned) return { handled:true, text:"" };
+    var lower = cleaned.toLowerCase();
+    if (lower === "period" || lower === "full stop" || lower === "dot" ||
+        cleaned === "ختم" || cleaned === "نقطہ" || cleaned === "فل اسٹاپ" ||
+        cleaned === "نقطة" || cleaned === "نقطه"){
+      insertFullStop(); return { handled:true, text:"" };
+    }
+    if (lower === "new paragraph" || lower === "next paragraph" || lower === "new line" || lower === "next line" ||
+        cleaned === "نیا پیراگراف" || cleaned === "نئی پیراگراف" || cleaned === "نئی لائن" || cleaned === "نیا سطر" ||
+        cleaned === "فقرة جديدة" || cleaned === "سطر جديد"){
+      insertNewParagraph(); return { handled:true, text:"" };
+    }
+    var out = cleaned
+      .replace(/\b(new paragraph|next paragraph|new line)\b/gi, "\n\n")
+      .replace(/\b(period|full stop)\b/gi, L().stopChar + " ")
+      .replace(/(نیا پیراگراف|نئی پیراگراف|نئی لائن)/g, "\n\n")
+      .replace(/(ختم|نقطہ)/g, L().stopChar + " ")
+      .replace(/(فقرة جديدة|سطر جديد)/g, "\n\n")
+      .replace(/\bنقطة\b/g, L().stopChar + " ")
+      .replace(/[ \t]*\n\n[ \t]*/g, "\n\n").replace(/ {2,}/g, " ").trim();
+    return { handled:false, text:out };
+  }
+
+  // Manual E'rab
+  var erabChips = document.querySelectorAll('.chip.erab');
+  for (var e = 0; e < erabChips.length; e++){
+    erabChips[e].addEventListener('click', function(){
+      var mark = this.getAttribute('data-mark');
+      var start = ta.selectionStart || 0, end = ta.selectionEnd || 0, val = ta.value;
+      ta.value = val.slice(0, start) + mark + val.slice(end);
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = start + mark.length;
+      finalText = ta.value; autosave();
+    });
+  }
+  document.getElementById('stripErabBtn').addEventListener('click', function(){
+    ta.value = stripDiacritics(ta.value);
+    finalText = ta.value; autosave();
+    toast("E'rab cleared");
+  });
+
+  // Speech Recognition
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null, wantListening = false;
+
+  function appendSpoken(base, addition){
+    var cmd = processVoiceCommands(addition);
+    if (cmd.handled || !cmd.text) return finalText;
+    var clean = curLang === 'ar' ? applyAutoQuranErab(cmd.text) : cmd.text;
+    if (!base) return clean;
+    if (/\n$/.test(base)) return base + clean;
+    return base + (/\s$/.test(base) ? "" : " ") + clean;
+  }
+
+  if (SR){
+    rec = new SR();
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.onresult = function(ev){
+      var interim = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++){
+        var r = ev.results[i];
+        if (r.isFinal) finalText = appendSpoken(finalText, r[0].transcript);
+        else interim += (interim ? " " : "") + r[0].transcript.trim();
+      }
+      if (interim && curLang === 'ar' && autoErabEnabled && quranReady){
+        interim = applyAutoQuranErab(interim);
+      }
+      var sep = (!finalText || /\s$/.test(finalText)) ? "" : " ";
+      ta.value = interim ? (finalText + sep + interim) : finalText;
+      autosave();
+      ta.scrollTop = ta.scrollHeight;
+    };
+    rec.onend = function(){
+      if (wantListening){
+        try{ rec.lang = L().rec; rec.start(); }catch(e){}
+      }
+    };
+    rec.onerror = function(ev){
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed'){
+        toast("Allow microphone access");
+        wantListening = false;
+        syncMicUI();
+      }
+    };
+  }
+
+  function syncMicUI(){
+    micBtn.classList.toggle('listening', wantListening);
+    micBtn.textContent = wantListening ? "⏹" : "🎤";
+    liveDot.classList.toggle('live', wantListening);
+    pauseBtn.disabled = !wantListening && !(currentAudio && !currentAudio.paused);
+    statusText.textContent = wantListening ? "Listening (" + L().label + ")…" : "Ready to listen";
+  }
+
+  function toggleMic(){
+    if (!rec){ toast("Speech not supported in this browser"); return; }
+    if (!wantListening){
+      stopAudio();
+      finalText = ta.value;
+      wantListening = true;
+      rec.lang = L().rec;
+      try{ rec.start(); }catch(e){}
+      beep(880, 90);
+    } else {
+      wantListening = false;
+      try{ rec.stop(); }catch(e){}
+      beep(440, 100);
+    }
+    syncMicUI();
+  }
+  micBtn.addEventListener('click', toggleMic);
+
+  // Read Aloud
+  var currentAudio = null;
+  function stopAudio(){
+    if (currentAudio){ currentAudio.pause(); currentAudio = null; }
+    listenBtn.classList.remove('playing');
+    listenBtn.textContent = "🔊 Listen";
+    pauseBtn.disabled = !wantListening;
+  }
+  listenBtn.addEventListener('click', function(){
+    var t = ta.value.trim();
+    if (!t){ toast("Nothing to read yet"); return; }
+    if (currentAudio && !currentAudio.paused){ stopAudio(); statusText.textContent = "Stopped"; return; }
+    if (wantListening) toggleMic();
+
+    var url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + L().gtl + "&q=" + encodeURIComponent(t.slice(0, 200));
+    currentAudio = new Audio(url);
+    listenBtn.classList.add('playing');
+    listenBtn.textContent = "🔊 Playing…";
+    pauseBtn.disabled = false;
+    statusText.textContent = "Reading aloud…";
+    currentAudio.play().catch(function(){
+      stopAudio();
+      toast("Audio playback failed");
+    });
+    currentAudio.onended = function(){
+      stopAudio();
+      statusText.textContent = "Finished reading";
+    };
+  });
+
+  pauseBtn.addEventListener('click', function(){
+    if (wantListening) toggleMic();
+    if (currentAudio) stopAudio();
+    statusText.textContent = "Ready to listen";
+  });
+
+  // Actions
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    if (!ta.value.trim()){ toast("Nothing to copy"); return; }
+    navigator.clipboard.writeText(ta.value).then(function(){
+      toast("Copied to clipboard");
+      beep(900, 60);
+    });
+  });
+
+  document.getElementById('saveBtn').addEventListener('click', function(){
+    if (!ta.value.trim()){ toast("Nothing to save"); return; }
+    var blob = new Blob([ta.value], { type: "text/plain;charset=utf-8" });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = "suno_note.txt";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast("Saved suno_note.txt");
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    stopAudio();
+    finalText = ""; ta.value = ""; lsSet(KEY, ""); autosave();
+    toast("Cleared");
+  });
+})();
+</script>
+</body>
+</html>
