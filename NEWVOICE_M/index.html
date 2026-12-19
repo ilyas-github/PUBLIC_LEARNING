@@ -74,7 +74,6 @@
     }
   }
 
-  /* Header */
   header{
     display:flex;
     align-items:center;
@@ -113,11 +112,10 @@
   }
   .icon-btn:active{transform:scale(.93)}
 
-  /* Segmented Language Switcher */
   .lang-wrap{padding:0 16px 10px;flex-shrink:0}
   .segmented{
     display:grid;
-    grid-template-columns:repeat(3,1fr);
+    grid-template-columns:repeat(4,1fr);
     background:var(--surface-2);
     border-radius:14px;
     padding:4px;
@@ -126,10 +124,11 @@
   }
   .seg-btn{
     border:none;background:transparent;color:var(--muted);
-    border-radius:10px;padding:8px 6px;
-    font-size:14px;font-weight:600;cursor:pointer;
+    border-radius:10px;padding:8px 4px;
+    font-size:12.5px;font-weight:600;cursor:pointer;
     transition:all .18s ease;
     font-family:'Inter','Noto Nastaliq Urdu','Amiri',sans-serif;
+    white-space:nowrap;
   }
   .seg-btn.active{
     background:var(--surface);
@@ -137,7 +136,6 @@
     box-shadow:0 2px 8px rgba(0,0,0,0.08);
   }
 
-  /* Horizontal Quick Chips */
   .chips-scroll{
     display:flex;
     align-items:center;
@@ -171,8 +169,11 @@
     border-color:var(--accent);
     color:var(--accent);
   }
-  body.dark .chip.active-toggle{
-    color:#a7f3d0;
+  body.dark .chip.active-toggle{color:#a7f3d0}
+  .chip.dual-switch{
+    background:var(--gold-soft);
+    border-color:var(--gold);
+    color:var(--gold);
   }
   .chip.erab{
     font-family:'Amiri',serif;
@@ -191,7 +192,6 @@
     background:var(--danger-soft);
   }
 
-  /* Main Editor Card */
   .editor-wrap{
     flex:1;
     min-height:0;
@@ -250,13 +250,12 @@
     font-family:'Inter',system-ui,sans-serif;
     line-height:1.55;
   }
-  textarea[lang="ar-SA"]{
-    font-family:'Amiri','Traditional Arabic',serif;
+  textarea[lang="ar-SA"],textarea[lang="ur-ar"]{
+    font-family:'Amiri','Noto Nastaliq Urdu','Traditional Arabic',serif;
     line-height:2.0;
   }
   textarea::placeholder{color:var(--muted);opacity:.7}
 
-  /* Toast */
   .toast{
     position:absolute;
     left:50%;
@@ -277,7 +276,6 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  /* Bottom Thumb Dock */
   .dock{
     flex-shrink:0;
     display:grid;
@@ -334,7 +332,6 @@
     box-shadow:0 0 0 8px var(--danger-soft), 0 8px 22px rgba(220,38,38,0.35);
   }
 
-  /* Subtle voice hint line */
   .hint-line{
     text-align:center;
     font-size:11px;
@@ -348,7 +345,6 @@
 </head>
 <body>
 <div class="app">
-  <!-- Header -->
   <header>
     <div class="brand">
       <div id="liveDot" class="brand-dot"></div>
@@ -365,17 +361,17 @@
     </div>
   </header>
 
-  <!-- Language Switcher -->
   <div class="lang-wrap">
     <div class="segmented" role="tablist" aria-label="Language">
       <button class="seg-btn" data-lang="ur">اردو</button>
       <button class="seg-btn" data-lang="en">English</button>
       <button class="seg-btn" data-lang="ar">العربية</button>
+      <button class="seg-btn" data-lang="ur-ar">UR+AR</button>
     </div>
   </div>
 
-  <!-- Punctuation & Arabic E'rab Chips -->
   <div class="chips-scroll" id="toolsRow">
+    <button class="chip dual-switch hide" id="dualLangBtn" title="Switch Dual Mode speech/TTS routing">UR / AR: AUTO</button>
     <button class="chip" id="fullStopBtn">۔ Full Stop</button>
     <button class="chip" id="newParaBtn">¶ New Paragraph</button>
     <button class="chip active-toggle hide" id="autoErabToggle">✓ Auto E'rab</button>
@@ -391,11 +387,11 @@
     <button class="chip danger hide" id="stripErabBtn">Clear E'rab</button>
   </div>
 
-  <!-- Main Text Area -->
   <div class="editor-wrap">
     <div class="editor-card">
       <div class="editor-meta">
         <span id="wordCount">0 words</span>
+        <span id="erabBadge" class="hide" style="color:var(--gold);font-weight:600">E'rab: Ready</span>
         <div class="font-mini">
           <button class="mini-btn" id="smallerBtn" aria-label="Smaller text">A−</button>
           <span id="fontVal" style="min-width:26px;text-align:center">26</span>
@@ -410,7 +406,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Bottom Thumb Dock -->
   <div class="dock">
     <button class="dock-btn" id="listenBtn">🔊 Listen</button>
     <button class="mic-fab" id="micBtn" aria-label="Start or stop dictation">🎤</button>
@@ -432,11 +427,13 @@
   var liveDot = document.getElementById('liveDot');
   var statusText = document.getElementById('statusText');
   var wordCountEl = document.getElementById('wordCount');
+  var erabBadge = document.getElementById('erabBadge');
   var hintLine = document.getElementById('hintLine');
   var toastEl = document.getElementById('toast');
   var themeBtn = document.getElementById('themeBtn');
   var fontVal = document.getElementById('fontVal');
   var autoErabToggle = document.getElementById('autoErabToggle');
+  var dualLangBtn = document.getElementById('dualLangBtn');
   var toastTimer = null;
 
   function toast(msg){
@@ -457,7 +454,6 @@
     }catch(e){}
   }
 
-  // Theme
   function applyTheme(dark){
     document.body.classList.toggle('dark', dark);
     themeBtn.textContent = dark ? "☀️" : "🌙";
@@ -472,7 +468,6 @@
     beep(dark ? 820 : 520, 70);
   });
 
-  // Autosave & Word Count
   ta.value = lsGet(KEY, "");
   var finalText = ta.value || "";
   function updateCount(){
@@ -489,7 +484,6 @@
   ta.addEventListener('input', function(){ finalText = ta.value; autosave(); });
   updateCount();
 
-  // Font Size
   var fontSize = parseInt(lsGet(KEY+"_mobile_font","26"),10);
   function setFont(px){
     fontSize = Math.max(16, Math.min(54, Math.round(px)));
@@ -501,10 +495,43 @@
   document.getElementById('smallerBtn').addEventListener('click', function(){ setFont(fontSize - 3); });
   setFont(fontSize);
 
-  // Quranic Auto E'rab Engine
+  // English Capitalization Helper
+  function shouldCapitalizeStart(prevText){
+    if (!prevText) return true;
+    var trimmed = prevText.replace(/\s+$/, "");
+    if (!trimmed) return true;
+    return /[.۔!?؟:]$/.test(trimmed);
+  }
+  function applyEnglishCapitalization(prevText, chunk){
+    if (!chunk) return chunk;
+    var out = chunk;
+    if (shouldCapitalizeStart(prevText)){
+      out = out.replace(/^([a-z])/, function(_, c){ return c.toUpperCase(); });
+    }
+    return out.replace(/([.۔!?؟]\s+)([a-z])/g, function(_, sep, c){ return sep + c.toUpperCase(); });
+  }
+  function capitalizeExistingEnglishSentences(text){
+    var out = text.replace(/^(\s*)([a-z])/, function(_, sp, c){ return sp + c.toUpperCase(); });
+    return out.replace(/([.۔!?؟]\s+)([a-z])/g, function(_, sep, c){ return sep + c.toUpperCase(); });
+  }
+
+  // Arabic E'rab Engine
   var autoErabEnabled = lsGet("ud_auto_erab", "1") !== "0";
   var quranVerses = [];
+  var quranWordMap = Object.create(null);
   var quranReady = false;
+
+  var COMMON_ARABIC_WORDS = {
+    "الله": "اللَّهُ", "اللهم": "اللَّهُمَّ", "بسم": "بِسْمِ",
+    "الرحمن": "الرَّحْمَٰنِ", "الرحيم": "الرَّحِيمِ", "الحمد": "الْحَمْدُ",
+    "السلام": "السَّلَامُ", "عليكم": "عَلَيْكُمْ", "وعليكم": "وَعَلَيْكُمْ",
+    "مرحبا": "مَرْحَبًا", "اهلا": "أَهْلًا", "شكرا": "شُكْرًا",
+    "نعم": "نَعَمْ", "لا": "لَا", "هذا": "هَٰذَا", "هذه": "هَٰذِهِ",
+    "ذلك": "ذَٰلِكَ", "في": "فِي", "من": "مِنْ", "الى": "إِلَىٰ",
+    "على": "عَلَىٰ", "عن": "عَنْ", "مع": "مَعَ", "كان": "كَانَ",
+    "يكون": "يَكُونُ", "كتاب": "كِتَابٌ", "الكتاب": "الْكِتَابُ",
+    "علم": "عِلْمٌ", "العلم": "الْعِلْمُ", "يوم": "يَوْمٌ", "اليوم": "الْيَوْمُ"
+  };
 
   function updateAutoErabUI(){
     autoErabToggle.classList.toggle('active-toggle', autoErabEnabled);
@@ -515,7 +542,7 @@
     autoErabEnabled = !autoErabEnabled;
     lsSet("ud_auto_erab", autoErabEnabled ? "1" : "0");
     updateAutoErabUI();
-    toast(autoErabEnabled ? "Auto Quranic E'rab ON" : "Auto Quranic E'rab OFF");
+    toast(autoErabEnabled ? "Auto E'rab ON" : "Auto E'rab OFF");
   });
 
   function stripDiacritics(str){
@@ -523,113 +550,182 @@
   }
   function normalizeArabicForMatch(str){
     return stripDiacritics(str)
-      .replace(/[إأآاٱ]/g, "ا")
-      .replace(/ى/g, "ي")
-      .replace(/ؤ/g, "و")
-      .replace(/ئ/g, "ي")
-      .replace(/ة/g, "ه")
-      .replace(/[^\u0621-\u064A\s]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+      .replace(/[إأآاٱ]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي").replace(/ة/g, "ه").replace(/[^\u0621-\u064A\s]/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+
+  function vowelizeSingleArabicWord(word){
+    if (!word || /[\u064B-\u065F\u0670]/.test(word)) return word;
+    var clean = stripDiacritics(word).trim();
+    if (!clean || !/[\u0621-\u064A]/.test(clean)) return word;
+    var norm = normalizeArabicForMatch(clean);
+    if (COMMON_ARABIC_WORDS[norm]) return COMMON_ARABIC_WORDS[norm];
+    if (quranReady && quranWordMap[norm]) return quranWordMap[norm];
+
+    var prefix = "", core = clean;
+    if (/^[وفبلکك](?=[\u0621-\u064A]{2,})/.test(clean) && !/^ال/.test(clean)){
+      prefix = clean.charAt(0) + (clean.charAt(0) === "ل" ? "\u0650" : "\u064E");
+      core = clean.slice(1);
+    }
+    var solar = "تثدذرزسشصضطظلن";
+    if (/^ال/.test(core) && core.length > 3){
+      var afterAl = core.slice(2), firstLetter = afterAl.charAt(0);
+      var isSolar = solar.indexOf(normalizeArabicForMatch(firstLetter)) !== -1;
+      var body = vowelizeStem(afterAl);
+      return prefix + (isSolar ? "اَل" + firstLetter + "\u0651" + body.slice(1) : "اَلْ" + body);
+    }
+    return prefix + vowelizeStem(core);
+  }
+
+  function vowelizeStem(str){
+    if (!str) return str;
+    var chars = Array.from(str), out = "", len = chars.length;
+    var endsWithMarbuta = chars[len - 1] === "ة";
+    for (var i = 0; i < len; i++){
+      var c = chars[i], next = chars[i + 1] || "";
+      out += c;
+      if (i === len - 1){
+        if (endsWithMarbuta) out += "\u064C";
+        else if (c !== "ى" && c !== "ا") out += "\u064C";
+        continue;
+      }
+      if (/[اويى]/.test(c)) continue;
+      if (i === 0 && len >= 3 && next && !/[اويى]/.test(next)) out += "\u064E";
+      else if (next && !/[اويىة]/.test(next)) out += (i % 2 === 0) ? "\u064E" : "\u0652";
+    }
+    return out;
   }
 
   function loadQuranCorpus(){
-    try{
-      var raw = sessionStorage.getItem("quran_uthmani_v1");
-      if (raw){
-        var cached = JSON.parse(raw);
-        if (Array.isArray(cached) && cached.length > 6000){ buildIndex(cached); return; }
-      }
-    }catch(e){}
     function buildIndex(ayahs){
+      quranWordMap = Object.create(null);
       quranVerses = ayahs.map(function(a){
-        var full = (a.text || "").trim();
-        var words = full.split(/\s+/).filter(Boolean);
-        var normWords = words.map(normalizeArabicForMatch);
+        var full = (a.text || "").trim(), words = full.split(/\s+/).filter(Boolean);
+        var normWords = words.map(function(w){
+          var nw = normalizeArabicForMatch(w);
+          if (nw && !quranWordMap[nw]) quranWordMap[nw] = w;
+          return nw;
+        });
         return { full: full, words: words, normWords: normWords, normText: normWords.join(" ") };
       });
       quranReady = quranVerses.length > 0;
+      if (quranReady) erabBadge.textContent = "E'rab: Quran + Morph";
     }
+    try{
+      var raw = sessionStorage.getItem("quran_uthmani_v1");
+      if (raw){ var cached = JSON.parse(raw); if (Array.isArray(cached) && cached.length > 6000){ buildIndex(cached); return; } }
+    }catch(e){}
     fetch("https://api.alquran.cloud/v1/quran/quran-uthmani")
       .then(function(r){ return r.json(); })
       .then(function(data){
         if (data && data.data && Array.isArray(data.data.surahs)){
           var flat = [];
-          data.data.surahs.forEach(function(s){
-            (s.ayahs || []).forEach(function(ay){ flat.push({ text: ay.text }); });
-          });
+          data.data.surahs.forEach(function(s){ (s.ayahs || []).forEach(function(ay){ flat.push({ text: ay.text }); }); });
           try{ sessionStorage.setItem("quran_uthmani_v1", JSON.stringify(flat)); }catch(e){}
           buildIndex(flat);
         }
-      }).catch(function(){});
+      }).catch(function(){ erabBadge.textContent = "E'rab: Morph mode"; });
   }
   loadQuranCorpus();
 
-  function applyAutoQuranErab(spokenChunk){
-    if (!autoErabEnabled || !quranReady || !spokenChunk) return spokenChunk;
+  function applyAutoArabicErab(spokenChunk){
+    if (!autoErabEnabled || !spokenChunk) return spokenChunk;
     var normChunk = normalizeArabicForMatch(spokenChunk);
     var chunkWords = normChunk.split(/\s+/).filter(Boolean);
     if (!chunkWords.length) return spokenChunk;
-
-    for (var i = 0; i < quranVerses.length; i++){
-      if (quranVerses[i].normText === normChunk) return quranVerses[i].full;
-    }
-    var bestMatch = null;
-    for (var j = 0; j < quranVerses.length; j++){
-      var v = quranVerses[j], nw = v.normWords;
-      if (nw.length < chunkWords.length) continue;
-      for (var s = 0; s <= nw.length - chunkWords.length; s++){
-        var matches = 0;
-        for (var k = 0; k < chunkWords.length; k++){
-          if (nw[s + k] === chunkWords[k]) matches++;
+    if (quranReady){
+      for (var i = 0; i < quranVerses.length; i++){
+        if (quranVerses[i].normText === normChunk){ erabBadge.textContent = "✓ Verse E'rab"; return quranVerses[i].full; }
+      }
+      if (chunkWords.length >= 3){
+        var best = null;
+        for (var j = 0; j < quranVerses.length; j++){
+          var v = quranVerses[j], nw = v.normWords;
+          if (nw.length < chunkWords.length) continue;
+          for (var s = 0; s <= nw.length - chunkWords.length; s++){
+            var m = 0;
+            for (var k = 0; k < chunkWords.length; k++) if (nw[s + k] === chunkWords[k]) m++;
+            if (m >= Math.ceil(chunkWords.length * 0.8) && (!best || m > best.score)){
+              best = { score: m, text: v.words.slice(s, s + chunkWords.length).join(" ") };
+            }
+          }
         }
-        var threshold = chunkWords.length <= 2 ? chunkWords.length : Math.ceil(chunkWords.length * 0.8);
-        if (matches >= threshold && (!bestMatch || matches > bestMatch.score)){
-          bestMatch = { score: matches, text: v.words.slice(s, s + chunkWords.length).join(" ") };
-        }
+        if (best){ erabBadge.textContent = "✓ Phrase E'rab"; return best.text; }
       }
     }
-    if (bestMatch) return bestMatch.text;
-    return spokenChunk;
+    var vowelized = spokenChunk.trim().split(/\s+/).map(function(tok){
+      return /[\u0621-\u064A]/.test(tok) ? vowelizeSingleArabicWord(tok) : tok;
+    });
+    erabBadge.textContent = "✓ E'rab applied";
+    return vowelized.join(" ");
   }
+
+  // Urdu vs Arabic Detection for Dual Mode
+  function detectUrOrAr(text){
+    var clean = stripDiacritics(text || "");
+    if (/[ٹڈڑںہےپچگک]/.test(clean)) return "ur";
+    var norm = normalizeArabicForMatch(clean);
+    if (quranReady && norm && quranWordMap[norm]) return "ar";
+    if (/[ةذظصضطث]/.test(clean)) return "ar";
+    if (/\b(کا|کے|کی|ہے|ہیں|میں|سے|کو|اور|یہ|وہ|نہ|کیا|تھا|تھی|تھے)\b/.test(clean)) return "ur";
+    return "ur";
+  }
+
+  // Dual Mode override: AUTO -> UR -> AR
+  var DUAL_STATES = ["AUTO", "UR", "AR"];
+  var dualIdx = 0;
+  function dualOverride(){ return DUAL_STATES[dualIdx]; }
+  function updateDualBtn(){
+    dualLangBtn.textContent = "UR / AR: " + dualOverride();
+  }
+  dualLangBtn.addEventListener('click', function(){
+    dualIdx = (dualIdx + 1) % DUAL_STATES.length;
+    updateDualBtn();
+    toast("Dual Mode: " + dualOverride());
+    beep(860, 60);
+    if (curLang === 'ur-ar' && wantListening) startListening();
+  });
 
   // Languages
   var LANGS = {
     ur: { rec:"ur-PK", gtl:"ur", dir:"rtl", label:"اردو", stopChar:"۔", ph:"آپ کی بات یہاں لکھی جائے گی…", hint:'Say: "ختم" / "نقطہ"  ·  "نیا پیراگراف"' },
     en: { rec:"en-US", gtl:"en", dir:"ltr", label:"English", stopChar:".", ph:"Tap the mic and start speaking…", hint:'Say: "period" / "full stop"  ·  "new paragraph"' },
-    ar: { rec:"ar-SA", gtl:"ar", dir:"rtl", label:"العربية", stopChar:".", ph:"تحدث بالعربية أو بالقرآن…", hint:'قل: "نقطة"  ·  "فقرة جديدة" / "سطر جديد"' }
+    ar: { rec:"ar-SA", gtl:"ar", dir:"rtl", label:"العربية", stopChar:".", ph:"تحدث بالعربية أو بالقرآن…", hint:'قل: "نقطة"  ·  "فقرة جديدة" / "سطر جديد"' },
+    "ur-ar": { rec:"ar-SA", gtl:"ur", dir:"rtl", label:"UR + AR", stopChar:"۔", ph:"اُردو اور عربی ملا کر بولیں…", hint:'Dual Mode: auto-detects UR/AR · use UR/AR chip to force' }
   };
   var curLang = lsGet("ud_lang", "ur");
   function L(){ return LANGS[curLang] || LANGS.ur; }
 
+  function activeRecLang(){
+    if (curLang === "ur-ar"){
+      var ov = dualOverride();
+      if (ov === "UR") return "ur-PK";
+      return "ar-SA";
+    }
+    return L().rec;
+  }
+
   function applyLang(){
     var l = L();
-    ta.dir = l.dir; ta.lang = l.rec; ta.placeholder = l.ph;
+    ta.dir = l.dir;
+    ta.lang = curLang === "ur-ar" ? "ur-ar" : l.rec;
+    ta.placeholder = l.ph;
     hintLine.textContent = l.hint;
     var segs = document.querySelectorAll('.seg-btn');
     for (var i = 0; i < segs.length; i++){
       segs[i].classList.toggle('active', segs[i].getAttribute('data-lang') === curLang);
     }
-    var isAr = curLang === 'ar';
+    var isAr = curLang === 'ar' || curLang === 'ur-ar';
+    var isDual = curLang === 'ur-ar';
+    dualLangBtn.classList.toggle('hide', !isDual);
     autoErabToggle.classList.toggle('hide', !isAr);
     document.getElementById('stripErabBtn').classList.toggle('hide', !isAr);
+    erabBadge.classList.toggle('hide', !isAr);
     var erabs = document.querySelectorAll('.chip.erab');
     for (var j = 0; j < erabs.length; j++){ erabs[j].classList.toggle('hide', !isAr); }
     document.getElementById('fullStopBtn').textContent = (curLang === 'ur' ? '۔ ' : '. ') + 'Full Stop';
   }
-
-  var segs = document.querySelectorAll('.seg-btn');
-  for (var s = 0; s < segs.length; s++){
-    segs[s].addEventListener('click', function(){
-      curLang = this.getAttribute('data-lang');
-      lsSet("ud_lang", curLang);
-      applyLang();
-      if (rec) rec.lang = L().rec;
-      toast("Language: " + L().label);
-      beep(880, 60);
-    });
-  }
-  applyLang();
 
   // Punctuation Helpers & Voice Commands
   function insertFullStop(){
@@ -642,8 +738,7 @@
   }
   function insertNewParagraph(){
     var val = ta.value;
-    if (!val) return;
-    if (/\n\n$/.test(val)) return;
+    if (!val || /\n\n$/.test(val)) return;
     var base = val.replace(/[ \t]+$/, "");
     ta.value = /\n$/.test(base) ? base + "\n" : base + "\n\n";
     finalText = ta.value; autosave(); beep(660, 60);
@@ -698,117 +793,194 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null, wantListening = false;
 
+  function shouldApplyErab(chunk){
+    if (curLang === "ar") return true;
+    if (curLang === "ur-ar"){
+      var ov = dualOverride();
+      if (ov === "AR") return true;
+      if (ov === "UR") return false;
+      return detectUrOrAr(chunk) === "ar";
+    }
+    return false;
+  }
+
   function appendSpoken(base, addition){
     var cmd = processVoiceCommands(addition);
     if (cmd.handled || !cmd.text) return finalText;
-    var clean = curLang === 'ar' ? applyAutoQuranErab(cmd.text) : cmd.text;
+    var clean = cmd.text;
+    if (shouldApplyErab(clean)){
+      clean = applyAutoArabicErab(clean);
+    } else if (curLang === 'en'){
+      clean = applyEnglishCapitalization(base, clean);
+    }
     if (!base) return clean;
     if (/\n$/.test(base)) return base + clean;
     return base + (/\s$/.test(base) ? "" : " ") + clean;
   }
 
-  if (SR){
-    rec = new SR();
-    rec.continuous = true;
-    rec.interimResults = true;
-    rec.onresult = function(ev){
+  function createRecognizer(langCode){
+    if (!SR) return null;
+    var r = new SR();
+    r.continuous = true;
+    r.interimResults = true;
+    r.lang = langCode;
+    r.onresult = function(ev){
       var interim = "";
       for (var i = ev.resultIndex; i < ev.results.length; i++){
-        var r = ev.results[i];
-        if (r.isFinal) finalText = appendSpoken(finalText, r[0].transcript);
-        else interim += (interim ? " " : "") + r[0].transcript.trim();
+        var res = ev.results[i];
+        if (res.isFinal) finalText = appendSpoken(finalText, res[0].transcript);
+        else interim += (interim ? " " : "") + res[0].transcript.trim();
       }
-      if (interim && curLang === 'ar' && autoErabEnabled && quranReady){
-        interim = applyAutoQuranErab(interim);
+      if (interim){
+        if (shouldApplyErab(interim)){
+          interim = applyAutoArabicErab(interim);
+        } else if (curLang === 'en'){
+          interim = applyEnglishCapitalization(finalText, interim);
+        }
       }
       var sep = (!finalText || /\s$/.test(finalText)) ? "" : " ";
-      ta.value = interim ? (finalText + sep + interim) : finalText;
+      var combined = interim ? (finalText + sep + interim) : finalText;
+      if (curLang === 'en') combined = capitalizeExistingEnglishSentences(combined);
+      ta.value = combined;
       autosave();
       ta.scrollTop = ta.scrollHeight;
     };
-    rec.onend = function(){
-      if (wantListening){
-        try{ rec.lang = L().rec; rec.start(); }catch(e){}
+    r.onend = function(){
+      if (wantListening && rec === r){
+        try{ r.lang = activeRecLang(); r.start(); }catch(e){}
       }
     };
-    rec.onerror = function(ev){
+    r.onerror = function(ev){
       if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed'){
         toast("Allow microphone access");
         wantListening = false;
         syncMicUI();
       }
     };
+    return r;
   }
 
   function syncMicUI(){
     micBtn.classList.toggle('listening', wantListening);
     micBtn.textContent = wantListening ? "⏹" : "🎤";
     liveDot.classList.toggle('live', wantListening);
-    pauseBtn.disabled = !wantListening && !(currentAudio && !currentAudio.paused);
+    pauseBtn.disabled = !wantListening && !ttsPlaying;
     statusText.textContent = wantListening ? "Listening (" + L().label + ")…" : "Ready to listen";
   }
 
-  function toggleMic(){
-    if (!rec){ toast("Speech not supported in this browser"); return; }
-    if (!wantListening){
-      stopAudio();
-      finalText = ta.value;
-      wantListening = true;
-      rec.lang = L().rec;
-      try{ rec.start(); }catch(e){}
-      beep(880, 90);
-    } else {
-      wantListening = false;
-      try{ rec.stop(); }catch(e){}
-      beep(440, 100);
-    }
+  function startListening(){
+    if (!SR){ toast("Speech not supported in this browser"); return; }
+    stopAudio();
+    finalText = ta.value;
+    wantListening = true;
+    if (rec){ var old = rec; rec = null; try{ old.stop(); }catch(e){} }
+    rec = createRecognizer(activeRecLang());
+    try{ rec.start(); }catch(e){}
     syncMicUI();
+    beep(880, 90);
+  }
+
+  function stopListening(){
+    wantListening = false;
+    var active = rec; rec = null;
+    if (active){ try{ active.stop(); }catch(e){} }
+    syncMicUI();
+    beep(440, 100);
+  }
+
+  function toggleMic(){
+    if (wantListening) stopListening();
+    else startListening();
   }
   micBtn.addEventListener('click', toggleMic);
 
-  // Read Aloud
-  var currentAudio = null;
+  var segs = document.querySelectorAll('.seg-btn');
+  for (var s = 0; s < segs.length; s++){
+    segs[s].addEventListener('click', function(){
+      curLang = this.getAttribute('data-lang');
+      lsSet("ud_lang", curLang);
+      applyLang();
+      toast("Language: " + L().label);
+      beep(880, 60);
+      if (wantListening) startListening();
+    });
+  }
+  applyLang();
+
+  // Dual-Mode Text-to-Speech Queue (Urdu + Arabic)
+  var currentAudio = null, ttsQueue = [], ttsPlaying = false;
   function stopAudio(){
+    ttsPlaying = false;
+    ttsQueue = [];
     if (currentAudio){ currentAudio.pause(); currentAudio = null; }
     listenBtn.classList.remove('playing');
     listenBtn.textContent = "🔊 Listen";
     pauseBtn.disabled = !wantListening;
   }
-  listenBtn.addEventListener('click', function(){
-    var t = ta.value.trim();
-    if (!t){ toast("Nothing to read yet"); return; }
-    if (currentAudio && !currentAudio.paused){ stopAudio(); statusText.textContent = "Stopped"; return; }
-    if (wantListening) toggleMic();
 
-    var url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + L().gtl + "&q=" + encodeURIComponent(t.slice(0, 200));
+  function buildTtsSegments(text){
+    if (curLang !== "ur-ar"){
+      return [{ lang: L().gtl, text: text.slice(0, 200) }];
+    }
+    var ov = dualOverride();
+    if (ov === "UR" || ov === "AR"){
+      return [{ lang: ov === "AR" ? "ar" : "ur", text: text.slice(0, 200) }];
+    }
+    var words = text.split(/\s+/).filter(Boolean);
+    var segsList = [];
+    for (var i = 0; i < words.length; i++){
+      var w = words[i];
+      var lang = detectUrOrAr(w);
+      var last = segsList[segsList.length - 1];
+      if (last && last.lang === lang && (last.text.length + w.length + 1) <= 180){
+        last.text += " " + w;
+      } else {
+        segsList.push({ lang: lang, text: w });
+      }
+    }
+    return segsList.slice(0, 6);
+  }
+
+  function playNextTts(){
+    if (!ttsPlaying || !ttsQueue.length){
+      stopAudio();
+      statusText.textContent = "Finished reading";
+      return;
+    }
+    var seg = ttsQueue.shift();
+    var url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + seg.lang + "&q=" + encodeURIComponent(seg.text);
     currentAudio = new Audio(url);
-    listenBtn.classList.add('playing');
-    listenBtn.textContent = "🔊 Playing…";
-    pauseBtn.disabled = false;
-    statusText.textContent = "Reading aloud…";
+    statusText.textContent = "Reading (" + seg.lang.toUpperCase() + ")…";
     currentAudio.play().catch(function(){
       stopAudio();
       toast("Audio playback failed");
     });
-    currentAudio.onended = function(){
-      stopAudio();
-      statusText.textContent = "Finished reading";
-    };
+    currentAudio.onended = function(){ playNextTts(); };
+  }
+
+  listenBtn.addEventListener('click', function(){
+    var t = ta.value.trim();
+    if (!t){ toast("Nothing to read yet"); return; }
+    if (ttsPlaying){ stopAudio(); statusText.textContent = "Stopped"; return; }
+    if (wantListening) stopListening();
+
+    ttsQueue = buildTtsSegments(t);
+    ttsPlaying = true;
+    listenBtn.classList.add('playing');
+    listenBtn.textContent = "🔊 Playing…";
+    pauseBtn.disabled = false;
+    playNextTts();
   });
 
   pauseBtn.addEventListener('click', function(){
-    if (wantListening) toggleMic();
-    if (currentAudio) stopAudio();
+    if (wantListening) stopListening();
+    if (ttsPlaying) stopAudio();
     statusText.textContent = "Ready to listen";
   });
 
-  // Actions
   document.getElementById('copyBtn').addEventListener('click', function(){
     if (!ta.value.trim()){ toast("Nothing to copy"); return; }
-    navigator.clipboard.writeText(ta.value).then(function(){
-      toast("Copied to clipboard");
-      beep(900, 60);
-    });
+    navigator.clipboard.writeText(ta.value).then(function(){ toast("Copied to clipboard"); beep(900, 60); });
   });
 
   document.getElementById('saveBtn').addEventListener('click', function(){
