@@ -41,128 +41,63 @@
   .langbtn.active{background:#0b6b35;border-color:var(--green-dark);color:#fff}
   .langbtn small{display:block;font-size:14px;font-weight:normal;font-family:Arial,sans-serif}
 
-  /* Full Stop & New Paragraph bar (all languages) */
   #punctBar{
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    gap:10px;
-    margin-top:12px;
-    background:#fffdf5;
-    border:2px solid #c9c2a4;
-    border-radius:14px;
-    padding:10px 14px;
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;
+    background:#fffdf5;border:2px solid #c9c2a4;border-radius:14px;padding:10px 14px;
   }
   .punct-btn{
-    border:2px solid #8a825f;
-    background:#f4efe0;
-    color:#1f1f1f;
-    border-radius:12px;
-    padding:6px 16px;
-    font-family:inherit;
-    font-size:21px;
-    line-height:1.7;
-    font-weight:bold;
-    cursor:pointer;
+    border:2px solid #8a825f;background:#f4efe0;color:#1f1f1f;border-radius:12px;
+    padding:6px 16px;font-family:inherit;font-size:21px;line-height:1.7;font-weight:bold;cursor:pointer;
   }
   .punct-btn:hover{background:#e7dfc6;}
   .punct-btn:active{transform:translateY(2px);}
   .voice-hint{
-    font-family:Arial,sans-serif;
-    font-size:14px;
-    color:#4a4638;
-    margin-right:auto;
-    direction:ltr;
-    text-align:left;
+    font-family:Arial,sans-serif;font-size:14px;color:#4a4638;
+    margin-right:auto;direction:ltr;text-align:left;
   }
 
-  /* Arabic E'rab (Tashkeel) toolbar */
   #erabBar{
-    display:none;
-    flex-wrap:wrap;
-    align-items:center;
-    gap:8px;
-    margin-top:12px;
-    background:#fffdf5;
-    border:2px solid var(--gold);
-    border-radius:14px;
-    padding:10px 12px;
-    direction:rtl;
+    display:none;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;
+    background:#fffdf5;border:2px solid var(--gold);border-radius:14px;padding:10px 12px;direction:rtl;
   }
   #erabBar.show{display:flex;}
-  #erabBar .erab-label{
-    font-family:'Amiri',serif;
-    font-size:22px;
-    font-weight:bold;
-    color:#4a3400;
-    margin-left:6px;
-  }
+  #erabBar .erab-label{font-family:'Amiri',serif;font-size:22px;font-weight:bold;color:#4a3400;margin-left:6px;}
   .erab-toggle{
-    border:2px solid var(--green-dark);
-    background:var(--green);
-    color:#fff;
-    border-radius:10px;
-    padding:6px 12px;
-    font-family:'Noto Nastaliq Urdu',Arial,sans-serif;
-    font-size:16px;
-    font-weight:bold;
-    cursor:pointer;
+    border:2px solid var(--green-dark);background:var(--green);color:#fff;border-radius:10px;
+    padding:6px 12px;font-family:'Noto Nastaliq Urdu',Arial,sans-serif;font-size:16px;font-weight:bold;cursor:pointer;
   }
-  .erab-toggle.off{
-    background:#666;
-    border-color:#444;
-  }
+  .erab-toggle.off{background:#666;border-color:#444;}
   .erab-btn{
-    border:2px solid #b8860b;
-    background:#fdf3d8;
-    color:#2c1e00;
-    border-radius:10px;
-    padding:4px 12px;
-    min-width:48px;
-    font-family:'Amiri',serif;
-    font-size:28px;
-    line-height:1.4;
-    cursor:pointer;
-    font-weight:bold;
+    border:2px solid #b8860b;background:#fdf3d8;color:#2c1e00;border-radius:10px;
+    padding:4px 12px;min-width:48px;font-family:'Amiri',serif;font-size:28px;line-height:1.4;cursor:pointer;font-weight:bold;
   }
   .erab-btn:hover{background:#f5e1a4;}
   .erab-btn:active{transform:translateY(2px);}
   .erab-btn.clear-erab{
-    font-family:'Noto Nastaliq Urdu',Arial,sans-serif;
-    font-size:16px;
-    background:#7a1020;
-    color:#fff;
-    border-color:#5a0b17;
-    padding:6px 12px;
-    margin-right:auto;
+    font-family:'Noto Nastaliq Urdu',Arial,sans-serif;font-size:16px;background:#7a1020;color:#fff;
+    border-color:#5a0b17;padding:6px 12px;margin-right:auto;
   }
-  #quranSyncNote{
-    width:100%;
-    font-family:'Amiri','Noto Nastaliq Urdu',Arial,sans-serif;
-    font-size:16px;
-    color:#4a3400;
-    margin-top:2px;
-  }
+  #quranSyncNote{width:100%;font-family:'Amiri','Noto Nastaliq Urdu',Arial,sans-serif;font-size:16px;color:#4a3400;margin-top:2px;}
 
   textarea{width:100%;min-height:340px;margin-top:14px;background:var(--paper);
     border:3px solid #8a825f;border-radius:16px;padding:20px 22px;color:var(--ink);
     font-family:inherit;font-size:38px;line-height:2.3;resize:vertical}
-  textarea[lang="ar-SA"]{
-    font-family:'Amiri','Traditional Arabic',serif;
-    line-height:2.1;
-  }
-  textarea[lang="en-US"]{
-    font-family:Arial,Helvetica,sans-serif;
-    line-height:1.6;
-  }
+  textarea[lang="ar-SA"]{font-family:'Amiri','Traditional Arabic',serif;line-height:2.1;}
+  textarea[lang="en-US"]{font-family:Arial,Helvetica,sans-serif;line-height:1.6;}
   textarea:focus{outline:4px solid var(--blue);outline-offset:2px}
+
   .fontrow{display:flex;align-items:center;gap:12px;margin-top:14px;background:#fff;
-    border:2px solid #c9c2a4;border-radius:14px;padding:10px 16px}
+    border:2px solid #c9c2a4;border-radius:14px;padding:10px 16px;flex-wrap:wrap}
   .fontrow .flabel{font-size:22px;line-height:1.8;font-weight:bold;white-space:nowrap}
-  .fontrow input[type=range]{flex:1;height:44px;accent-color:var(--green);cursor:pointer}
+  .fontrow input[type=range]{flex:1;min-width:140px;height:44px;accent-color:var(--green);cursor:pointer}
   .fontrow .fval{font-family:Arial,sans-serif;font-size:22px;font-weight:bold;min-width:52px;text-align:center}
   .fbtn{border:none;cursor:pointer;border-radius:12px;padding:8px 18px 14px;font-family:inherit;
     font-size:24px;line-height:1.6;font-weight:bold;color:#fff;background:#4a4a4a;white-space:nowrap}
+  .voice-select{
+    flex:1 1 260px;height:44px;border-radius:12px;border:2px solid #8a825f;
+    background:#fffdf5;color:#111;padding:0 12px;font-family:Arial,sans-serif;font-size:15px;direction:ltr;
+  }
+
   .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
   .btn{flex:1 1 200px;border:none;cursor:pointer;border-radius:16px;padding:14px 8px 20px;
     font-family:inherit;font-size:26px;line-height:1.9;font-weight:bold;color:#fff;background:var(--blue)}
@@ -209,12 +144,11 @@
   body.hc .langbtn.active{background:#1b5e3c;color:#ffffff;border-color:#52d18c}
   body.hc #punctBar,body.hc #erabBar,body.hc .fontrow{background:#182030;color:#f5efe0;border:2px solid #485570}
   body.hc .punct-btn{background:#243047;color:#f5efe0;border:2px solid #6b7b9c}
-  body.hc .punct-btn:hover{background:#2e3d59}
   body.hc .voice-hint,body.hc #erabBar .erab-label,body.hc #quranSyncNote{color:#e3d4ad}
   body.hc .erab-btn{background:#262116;color:#f7d47c;border:2px solid #b88c2a}
-  body.hc .erab-btn:hover{background:#362e1d}
   body.hc .erab-btn.clear-erab{background:#471925;color:#ffd4da;border-color:#c95367}
   body.hc .fbtn{background:#273247;color:#f5efe0;border:2px solid #6b7b9c}
+  body.hc .voice-select{background:#171f2e;color:#f7f2e4;border-color:#c99b38}
   body.hc textarea{background:#171f2e;color:#f7f2e4;border:2px solid #c99b38}
   body.hc textarea:focus{outline:3px solid #f0c45a}
   body.hc .en{color:#b8b09e}
@@ -223,7 +157,7 @@
 <body>
 <div class="wrap">
   <header>
-    <span class="ver">VERSION 8.6 (Punctuation Commands + Midnight Slate Theme)</span>
+    <span class="ver">VERSION 8.7 (English Caps + Better Read-Aloud Voices)</span>
     <h1>اردو بول کر لکھیں</h1>
     <p class="sub">بولیں — لکھا ہوا متن خود بخود آ جائے گا</p>
     <details class="dedication"><summary style="cursor:pointer;font-size:22px">🌹 پیغام / Message</summary>ایک پیارے دوست کے لیے، محبت کے ساتھ بنایا گیا — آپ بس بولیں، آپ کے مضامین خود لکھے جائیں گے۔ لکھتے رہیے، آپ کے الفاظ قیمتی ہیں۔ 🌹<br><span class="en">Made with love for a dear friend — just speak, and your articles will write themselves. Keep writing; your words matter.</span></details>
@@ -237,7 +171,7 @@
       🎤 بولنا شروع کریں
       <small>Press, then speak — دبائیں اور بولیں</small>
     </button>
-    <button class="btn gold" id="listenBtn">🔊 سنو<small>Listen — reads text aloud naturally</small></button>
+    <button class="btn gold" id="listenBtn">🔊 سنو<small>Listen — natural full-text voice</small></button>
   </div>
 
   <div class="row" id="langRow">
@@ -246,16 +180,14 @@
     <button class="btn langbtn" data-lang="ar">العربية<small>Arabic</small></button>
   </div>
 
-  <!-- Full Stop & New Paragraph Bar (All Languages) -->
   <div id="punctBar" aria-label="Full stop and new paragraph controls">
     <button type="button" class="punct-btn" id="fullStopBtn">ختم / Full Stop (. / ۔)</button>
     <button type="button" class="punct-btn" id="newParaBtn">¶ نیا پیراگراف / New Paragraph</button>
     <span class="voice-hint" id="voiceCmdHint">Voice: say "period" / "new paragraph"</span>
   </div>
 
-  <!-- Arabic E'rab / Harakaat Toolbar (auto-shown when Arabic is selected) -->
   <div id="erabBar" aria-label="Arabic E'rab diacritics toolbar">
-    <button type="button" class="erab-toggle" id="autoErabToggle" title="Toggle automatic Quranic E'rab">✓ اعراب خود بخود / Auto E'rab: ON</button>
+    <button type="button" class="erab-toggle" id="autoErabToggle">✓ اعراب خود بخود / Auto E'rab: ON</button>
     <span class="erab-label">إعراب:</span>
     <button type="button" class="erab-btn" data-mark="&#x064E;" title="Fatha (زبر)">ـَ</button>
     <button type="button" class="erab-btn" data-mark="&#x064F;" title="Damma (پیش)">ـُ</button>
@@ -266,7 +198,7 @@
     <button type="button" class="erab-btn" data-mark="&#x064C;" title="Tanween Damm (دو پیش)">ـٌ</button>
     <button type="button" class="erab-btn" data-mark="&#x064D;" title="Tanween Kasr (دو زیر)">ـٍ</button>
     <button type="button" class="erab-btn" data-mark="&#x0670;" title="Alif Khanjariyya (کھڑا زبر)">ـٰ</button>
-    <button type="button" class="erab-btn clear-erab" id="stripErabBtn" title="Remove all E'rab">إعراب ہٹائیں / Clear E'rab</button>
+    <button type="button" class="erab-btn clear-erab" id="stripErabBtn">إعراب ہٹائیں / Clear E'rab</button>
     <div id="quranSyncNote">قرآنی اعراب ڈکشنری لوڈ ہو رہی ہے…</div>
   </div>
 
@@ -276,6 +208,7 @@
     <input type="range" id="fontSlider" min="24" max="80" step="2" value="38" aria-label="Text size">
     <button class="fbtn" id="biggerBtn">A+</button>
     <span class="fval" id="fontVal">38</span>
+    <select id="voiceSelect" class="voice-select" aria-label="Select read-aloud voice"></select>
   </div>
 
   <textarea id="text" dir="rtl" lang="ur" placeholder="آپ کی بات یہاں لکھی جائے گی…"></textarea>
@@ -313,6 +246,7 @@
   var quranSyncNote = document.getElementById('quranSyncNote');
   var autoErabToggle = document.getElementById('autoErabToggle');
   var voiceCmdHint = document.getElementById('voiceCmdHint');
+  var voiceSelect = document.getElementById('voiceSelect');
 
   function showWarn(msg){ warn.style.display = "block"; warn.textContent = msg; }
   function hideWarn(){ warn.style.display = "none"; }
@@ -343,10 +277,7 @@
     }, 400);
     wordCount();
   }
-  ta.addEventListener('input', function(){
-    finalText = ta.value;
-    autosave();
-  });
+  ta.addEventListener('input', function(){ finalText = ta.value; autosave(); });
   wordCount();
 
   var slider = document.getElementById('fontSlider');
@@ -364,19 +295,34 @@
   slider.addEventListener('input', function(){ setFont(parseInt(slider.value,10)); });
   setFont(fontSize);
 
-  // --- Automatic Quranic E'rab Engine ---
-  var autoErabEnabled = lsGet("ud_auto_erab", "1") !== "0";
-  var quranVerses = [];
-  var quranReady = false;
+  // English Capitalization Helpers (matching mobile version)
+  function shouldCapitalizeStart(prevText){
+    if (!prevText) return true;
+    var trimmed = prevText.replace(/\s+$/, "");
+    if (!trimmed) return true;
+    return /[.۔!?؟:]$/.test(trimmed);
+  }
+  function applyEnglishCapitalization(prevText, chunk){
+    if (!chunk) return chunk;
+    var out = chunk;
+    if (shouldCapitalizeStart(prevText)){
+      out = out.replace(/^([a-z])/, function(_, c){ return c.toUpperCase(); });
+    }
+    return out.replace(/([.۔!?؟]\s+)([a-z])/g, function(_, sep, c){ return sep + c.toUpperCase(); });
+  }
+  function capitalizeExistingEnglishSentences(text){
+    var out = text.replace(/^(\s*)([a-z])/, function(_, sp, c){ return sp + c.toUpperCase(); });
+    return out.replace(/([.۔!?؟]\s+)([a-z])/g, function(_, sep, c){ return sep + c.toUpperCase(); });
+  }
 
+  // Automatic Quranic E'rab Engine
+  var autoErabEnabled = lsGet("ud_auto_erab", "1") !== "0";
+  var quranVerses = [], quranReady = false;
   function updateAutoErabUI(){
     autoErabToggle.classList.toggle('off', !autoErabEnabled);
-    autoErabToggle.textContent = autoErabEnabled
-      ? "✓ اعراب خود بخود / Auto E'rab: ON"
-      : "✕ اعراب خود بخود / Auto E'rab: OFF";
+    autoErabToggle.textContent = autoErabEnabled ? "✓ اعراب خود بخود / Auto E'rab: ON" : "✕ اعراب خود بخود / Auto E'rab: OFF";
   }
   updateAutoErabUI();
-
   autoErabToggle.addEventListener('click', function(){
     autoErabEnabled = !autoErabEnabled;
     lsSet("ud_auto_erab", autoErabEnabled ? "1" : "0");
@@ -387,66 +333,36 @@
   function stripDiacritics(str){
     return (str || "").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "");
   }
-
   function normalizeArabicForMatch(str){
     return stripDiacritics(str)
-      .replace(/[إأآاٱ]/g, "ا")
-      .replace(/ى/g, "ي")
-      .replace(/ؤ/g, "و")
-      .replace(/ئ/g, "ي")
-      .replace(/ة/g, "ه")
-      .replace(/[^\u0621-\u064A\s]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
+      .replace(/[إأآاٱ]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي").replace(/ة/g, "ه").replace(/[^\u0621-\u064A\s]/g, " ")
+      .replace(/\s+/g, " ").trim();
   }
-
   function loadQuranCorpus(){
-    var cached = null;
     try{
-      var rawCache = sessionStorage.getItem("quran_uthmani_v1");
-      if (rawCache) cached = JSON.parse(rawCache);
+      var raw = sessionStorage.getItem("quran_uthmani_v1");
+      if (raw){ var cached = JSON.parse(raw); if (Array.isArray(cached) && cached.length > 6000){ buildIndex(cached); return; } }
     }catch(e){}
-
     function buildIndex(ayahs){
       quranVerses = ayahs.map(function(a){
-        var full = (a.text || "").trim();
-        var words = full.split(/\s+/).filter(Boolean);
+        var full = (a.text || "").trim(), words = full.split(/\s+/).filter(Boolean);
         var normWords = words.map(normalizeArabicForMatch);
-        return {
-          full: full,
-          words: words,
-          normWords: normWords,
-          normText: normWords.join(" ")
-        };
+        return { full: full, words: words, normWords: normWords, normText: normWords.join(" ") };
       });
       quranReady = quranVerses.length > 0;
-      if (quranReady){
-        quranSyncNote.textContent = "✓ قرآنی اعراب تیار ہے — آیت یا قرآنی فقرہ بولنے پر اعراب خود بخود لگ جائیں گے";
-      }
+      if (quranReady) quranSyncNote.textContent = "✓ قرآنی اعراب تیار ہے — آیت یا قرآنی فقرہ بولنے پر اعراب خود بخود لگ جائیں گے";
     }
-
-    if (Array.isArray(cached) && cached.length > 6000){
-      buildIndex(cached);
-      return;
-    }
-
     fetch("https://api.alquran.cloud/v1/quran/quran-uthmani")
-      .then(function(res){ return res.json(); })
+      .then(function(r){ return r.json(); })
       .then(function(data){
         if (data && data.data && Array.isArray(data.data.surahs)){
           var flat = [];
-          data.data.surahs.forEach(function(s){
-            (s.ayahs || []).forEach(function(ay){
-              flat.push({ text: ay.text });
-            });
-          });
+          data.data.surahs.forEach(function(s){ (s.ayahs || []).forEach(function(ay){ flat.push({ text: ay.text }); }); });
           try{ sessionStorage.setItem("quran_uthmani_v1", JSON.stringify(flat)); }catch(e){}
           buildIndex(flat);
         }
-      })
-      .catch(function(){
-        quranSyncNote.textContent = "قرآنی ڈکشنری تک رسائی نہیں ہو سکی؛ دستی اعراب بٹن استعمال کریں";
-      });
+      }).catch(function(){ quranSyncNote.textContent = "قرآنی ڈکشنری تک رسائی نہیں ہو سکی؛ دستی اعراب بٹن استعمال کریں"; });
   }
   loadQuranCorpus();
 
@@ -455,86 +371,88 @@
     var normChunk = normalizeArabicForMatch(spokenChunk);
     var chunkWords = normChunk.split(/\s+/).filter(Boolean);
     if (!chunkWords.length) return spokenChunk;
-
     for (var i = 0; i < quranVerses.length; i++){
-      if (quranVerses[i].normText === normChunk){
-        return quranVerses[i].full;
-      }
+      if (quranVerses[i].normText === normChunk) return quranVerses[i].full;
     }
-
     var bestMatch = null;
     for (var j = 0; j < quranVerses.length; j++){
-      var verse = quranVerses[j];
-      var nw = verse.normWords;
+      var v = quranVerses[j], nw = v.normWords;
       if (nw.length < chunkWords.length) continue;
-      for (var start = 0; start <= nw.length - chunkWords.length; start++){
-        var matches = 0;
-        for (var k = 0; k < chunkWords.length; k++){
-          if (nw[start + k] === chunkWords[k]) matches++;
-        }
+      for (var s = 0; s <= nw.length - chunkWords.length; s++){
+        var m = 0;
+        for (var k = 0; k < chunkWords.length; k++) if (nw[s + k] === chunkWords[k]) m++;
         var threshold = chunkWords.length <= 2 ? chunkWords.length : Math.ceil(chunkWords.length * 0.8);
-        if (matches >= threshold){
-          if (!bestMatch || matches > bestMatch.score){
-            bestMatch = {
-              score: matches,
-              text: verse.words.slice(start, start + chunkWords.length).join(" ")
-            };
-          }
+        if (m >= threshold && (!bestMatch || m > bestMatch.score)){
+          bestMatch = { score: m, text: v.words.slice(s, s + chunkWords.length).join(" ") };
         }
       }
     }
-
-    if (bestMatch){
-      quranSyncNote.textContent = "✓ قرآنی اعراب خود بخود لگ گیا";
-      return bestMatch.text;
-    }
-
+    if (bestMatch){ quranSyncNote.textContent = "✓ قرآنی اعراب خود بخود لگ گیا"; return bestMatch.text; }
     var wordMap = Object.create(null);
     for (var wIdx = 0; wIdx < quranVerses.length; wIdx++){
       var vw = quranVerses[wIdx];
       for (var t = 0; t < vw.normWords.length; t++){
-        var keyW = vw.normWords[t];
-        if (!wordMap[keyW]) wordMap[keyW] = vw.words[t];
+        if (!wordMap[vw.normWords[t]]) wordMap[vw.normWords[t]] = vw.words[t];
       }
     }
     return chunkWords.map(function(cw){ return wordMap[cw] || cw; }).join(" ");
   }
 
   var LANGS = {
-    ur: {
-      rec:"ur-PK", gtl:"ur", dir:"rtl", label:"اردو", stopChar:"۔",
-      ph:"آپ کی بات یہاں لکھی جائے گی…",
-      hint:'Say: "ختم" / "نقطہ" (۔)  |  "نیا پیراگراف" / "نئی لائن" (¶)'
-    },
-    en: {
-      rec:"en-US", gtl:"en", dir:"ltr", label:"English", stopChar:".",
-      ph:"Your spoken words will appear here…",
-      hint:'Say: "period" / "full stop" (.)  |  "new paragraph" / "next paragraph" (¶)'
-    },
-    ar: {
-      rec:"ar-SA", gtl:"ar", dir:"rtl", label:"العربية", stopChar:".",
-      ph:"تحدث بالعربية أو بالقرآن ليُضاف الإعراب تلقائياً…",
-      hint:'قل: "نقطة" (.)  |  "فقرة جديدة" / "سطر جديد" (¶)'
-    }
+    ur: { rec:"ur-PK", gtl:"ur", dir:"rtl", label:"اردو", stopChar:"۔", ph:"آپ کی بات یہاں لکھی جائے گی…", hint:'Say: "ختم" / "نقطہ" (۔)  |  "نیا پیراگراف" / "نئی لائن" (¶)' },
+    en: { rec:"en-US", gtl:"en", dir:"ltr", label:"English", stopChar:".", ph:"Your spoken words will appear here…", hint:'Say: "period" / "full stop" (.)  |  "new paragraph" / "next paragraph" (¶)' },
+    ar: { rec:"ar-SA", gtl:"ar", dir:"rtl", label:"العربية", stopChar:".", ph:"تحدث بالعربية أو بالقرآن ليُضاف الإعراب تلقائياً…", hint:'قل: "نقطة" (.)  |  "فقرة جديدة" / "سطر جديد" (¶)' }
   };
   var curLang = lsGet("ud_lang", "ur");
   function L(){ return LANGS[curLang] || LANGS.ur; }
 
+  // Voice Selection (speechSynthesis)
+  var availableVoices = [];
+  function scoreVoice(v, langPrefix){
+    var score = 0;
+    var vl = (v.lang || "").toLowerCase();
+    var vn = (v.name || "").toLowerCase();
+    if (vl === langPrefix.toLowerCase()) score += 30;
+    else if (vl.indexOf(langPrefix.toLowerCase() + "-") === 0 || vl.indexOf(langPrefix.toLowerCase()) === 0) score += 20;
+    if (/natural|neural|enhanced|premium|online|google|siri|microsoft/.test(vn)) score += 25;
+    if (!v.localService) score += 5;
+    return score;
+  }
+  function populateVoices(){
+    if (!window.speechSynthesis) return;
+    availableVoices = window.speechSynthesis.getVoices() || [];
+    var savedUri = lsGet("ud_voice_" + curLang, "");
+    var prefix = curLang === "ur" ? "ur" : (curLang === "ar" ? "ar" : "en");
+    var sorted = availableVoices.slice().sort(function(a, b){ return scoreVoice(b, prefix) - scoreVoice(a, prefix); });
+    voiceSelect.innerHTML = '<option value="">Auto best voice (' + prefix.toUpperCase() + ')</option>';
+    sorted.forEach(function(v){
+      var opt = document.createElement('option');
+      opt.value = v.voiceURI;
+      opt.textContent = v.name + " (" + v.lang + ")";
+      if (savedUri && v.voiceURI === savedUri) opt.selected = true;
+      voiceSelect.appendChild(opt);
+    });
+  }
+  if (window.speechSynthesis){
+    populateVoices();
+    window.speechSynthesis.onvoiceschanged = populateVoices;
+  }
+  voiceSelect.addEventListener('change', function(){
+    lsSet("ud_voice_" + curLang, voiceSelect.value);
+  });
+
   function applyLang(){
     var l = L();
-    ta.dir = l.dir;
-    ta.lang = l.rec;
-    ta.placeholder = l.ph;
+    ta.dir = l.dir; ta.lang = l.rec; ta.placeholder = l.ph;
     voiceCmdHint.textContent = l.hint;
     erabBar.classList.toggle('show', curLang === 'ar');
     var bs = document.querySelectorAll('.langbtn');
-    for (var i = 0; i < bs.length; i++) {
-      bs[i].classList.toggle('active', bs[i].getAttribute('data-lang') === curLang);
-    }
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('active', bs[i].getAttribute('data-lang') === curLang);
+    populateVoices();
   }
 
   var bs = document.querySelectorAll('.langbtn');
-  for (var i = 0; i < bs.length; i++) {
+  for (var i = 0; i < bs.length; i++){
     bs[i].addEventListener('click', function(){
       curLang = this.getAttribute('data-lang');
       lsSet("ud_lang", curLang);
@@ -546,131 +464,76 @@
   }
   applyLang();
 
-  // --- Full Stop & New Paragraph Helpers (Buttons + Voice Commands) ---
+  // Punctuation Helpers & Voice Commands
   function insertFullStop(){
-    var mark = L().stopChar;
-    var val = ta.value;
+    var mark = L().stopChar, val = ta.value;
     if (!val.trim()) return;
-    var trimmedEnd = val.replace(/[ \t]+$/, "");
-    if (!/[.۔!?؟]$/.test(trimmedEnd)){
-      ta.value = trimmedEnd + mark + " ";
-    } else if (!/[ \n]$/.test(val)){
-      ta.value = val + " ";
-    }
-    finalText = ta.value;
-    autosave();
-    beep(740, 70);
+    var trimmed = val.replace(/[ \t]+$/, "");
+    if (!/[.۔!?؟]$/.test(trimmed)) ta.value = trimmed + mark + " ";
+    else if (!/[ \n]$/.test(val)) ta.value = val + " ";
+    finalText = ta.value; autosave(); beep(740, 70);
   }
-
   function insertNewParagraph(){
     var val = ta.value;
-    if (!val) return;
-    if (/\n\n$/.test(val)){
-      finalText = ta.value;
-      return;
-    }
+    if (!val || /\n\n$/.test(val)) return;
     var base = val.replace(/[ \t]+$/, "");
-    if (/\n$/.test(base)){
-      ta.value = base + "\n";
-    } else {
-      ta.value = base + "\n\n";
-    }
-    finalText = ta.value;
-    autosave();
-    beep(660, 80);
+    ta.value = /\n$/.test(base) ? base + "\n" : base + "\n\n";
+    finalText = ta.value; autosave(); beep(660, 80);
   }
+  document.getElementById('fullStopBtn').addEventListener('click', function(){ insertFullStop(); ta.focus(); });
+  document.getElementById('newParaBtn').addEventListener('click', function(){ insertNewParagraph(); ta.focus(); });
 
-  document.getElementById('fullStopBtn').addEventListener('click', function(){
-    insertFullStop();
-    ta.focus();
-  });
-  document.getElementById('newParaBtn').addEventListener('click', function(){
-    insertNewParagraph();
-    ta.focus();
-  });
-
-  // Processes spoken text for voice commands ("period" / "full stop" / "new paragraph" / etc.)
-  // Returns { handledAsCommand: boolean, text: string }
   function processVoiceCommands(rawChunk){
     var cleaned = (rawChunk || "").replace(/\s+/g, " ").trim();
-    if (!cleaned) return { handledAsCommand: true, text: "" };
-
+    if (!cleaned) return { handledAsCommand:true, text:"" };
     var lower = cleaned.toLowerCase();
-
-    // Standalone voice commands across all 3 languages
-    var isFullStopCmd =
-      lower === "period" || lower === "full stop" || lower === "dot" ||
-      cleaned === "ختم" || cleaned === "نقطہ" || cleaned === "فل اسٹاپ" ||
-      cleaned === "نقطة" || cleaned === "نقطه";
-
-    var isNewParaCmd =
-      lower === "new paragraph" || lower === "next paragraph" || lower === "new line" || lower === "next line" ||
-      cleaned === "نیا پیراگراف" || cleaned === "نئی پیراگراف" || cleaned === "نئی لائن" || cleaned === "نیا سطر" ||
-      cleaned === "فقرة جديدة" || cleaned === "سطر جديد";
-
-    if (isFullStopCmd){
-      insertFullStop();
-      return { handledAsCommand: true, text: "" };
-    }
-    if (isNewParaCmd){
-      insertNewParagraph();
-      return { handledAsCommand: true, text: "" };
-    }
-
-    // Inline command phrases if spoken mid-sentence
-    var out = cleaned;
-    out = out.replace(/\b(new paragraph|next paragraph|new line)\b/gi, "\n\n");
-    out = out.replace(/\b(period|full stop)\b/gi, L().stopChar + " ");
-    out = out.replace(/(نیا پیراگراف|نئی پیراگراف|نئی لائن)/g, "\n\n");
-    out = out.replace(/(ختم|نقطہ)/g, L().stopChar + " ");
-    out = out.replace(/(فقرة جديدة|سطر جديد)/g, "\n\n");
-    out = out.replace(/\bنقطة\b/g, L().stopChar + " ");
-    out = out.replace(/[ \t]*\n\n[ \t]*/g, "\n\n").replace(/ {2,}/g, " ").trim();
-
-    return { handledAsCommand: false, text: out };
+    if (lower === "period" || lower === "full stop" || lower === "dot" ||
+        cleaned === "ختم" || cleaned === "نقطہ" || cleaned === "فل اسٹاپ" ||
+        cleaned === "نقطة" || cleaned === "نقطه"){ insertFullStop(); return { handledAsCommand:true, text:"" }; }
+    if (lower === "new paragraph" || lower === "next paragraph" || lower === "new line" || lower === "next line" ||
+        cleaned === "نیا پیراگراف" || cleaned === "نئی پیراگراف" || cleaned === "نئی لائن" || cleaned === "نیا سطر" ||
+        cleaned === "فقرة جديدة" || cleaned === "سطر جديد"){ insertNewParagraph(); return { handledAsCommand:true, text:"" }; }
+    var out = cleaned
+      .replace(/\b(new paragraph|next paragraph|new line)\b/gi, "\n\n")
+      .replace(/\b(period|full stop)\b/gi, L().stopChar + " ")
+      .replace(/(نیا پیراگراف|نئی پیراگراف|نئی لائن)/g, "\n\n")
+      .replace(/(ختم|نقطہ)/g, L().stopChar + " ")
+      .replace(/(فقرة جديدة|سطر جديد)/g, "\n\n")
+      .replace(/\bنقطة\b/g, L().stopChar + " ")
+      .replace(/[ \t]*\n\n[ \t]*/g, "\n\n").replace(/ {2,}/g, " ").trim();
+    return { handledAsCommand:false, text:out };
   }
 
-  // Manual Arabic E'rab insertion at cursor
   var erabBtns = document.querySelectorAll('.erab-btn[data-mark]');
-  for (var j = 0; j < erabBtns.length; j++) {
+  for (var j = 0; j < erabBtns.length; j++){
     erabBtns[j].addEventListener('click', function(){
       var mark = this.getAttribute('data-mark');
-      var start = ta.selectionStart || 0;
-      var end = ta.selectionEnd || 0;
-      var val = ta.value;
+      var start = ta.selectionStart || 0, end = ta.selectionEnd || 0, val = ta.value;
       ta.value = val.slice(0, start) + mark + val.slice(end);
-      ta.focus();
-      ta.selectionStart = ta.selectionEnd = start + mark.length;
-      finalText = ta.value;
-      autosave();
-      beep(880, 60);
+      ta.focus(); ta.selectionStart = ta.selectionEnd = start + mark.length;
+      finalText = ta.value; autosave(); beep(880, 60);
     });
   }
-
   document.getElementById('stripErabBtn').addEventListener('click', function(){
     ta.value = stripDiacritics(ta.value);
-    finalText = ta.value;
-    autosave();
+    finalText = ta.value; autosave();
     status.textContent = "اعراب ہٹا دیے گئے / E'rab cleared";
     beep(520, 100);
   });
 
-  // Speech Recognition (with English spacing fix + Punctuation Commands + Automatic Quranic E'rab)
+  // Speech Recognition
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null, wantListening = false, finalText = ta.value || "";
 
   function appendSpoken(base, addition){
     var cmdRes = processVoiceCommands(addition);
     if (cmdRes.handledAsCommand || !cmdRes.text) return finalText;
-
     var clean = cmdRes.text;
-    if (curLang === 'ar'){
-      clean = applyAutoQuranErab(clean);
-    }
+    if (curLang === 'ar') clean = applyAutoQuranErab(clean);
+    else if (curLang === 'en') clean = applyEnglishCapitalization(base, clean);
     if (!base) return clean;
-    if (/\n\n$/.test(base) || /\n$/.test(base)) return base + clean;
-    var needsSpace = !/\s$/.test(base);
-    return base + (needsSpace ? " " : "") + clean;
+    if (/\n$/.test(base)) return base + clean;
+    return base + (/\s$/.test(base) ? "" : " ") + clean;
   }
 
   if (SR){
@@ -681,26 +544,21 @@
       var interim = "";
       for (var i = ev.resultIndex; i < ev.results.length; i++){
         var r = ev.results[i];
-        if (r.isFinal){
-          finalText = appendSpoken(finalText, r[0].transcript);
-        } else {
-          interim += (interim ? " " : "") + r[0].transcript.trim();
-        }
+        if (r.isFinal) finalText = appendSpoken(finalText, r[0].transcript);
+        else interim += (interim ? " " : "") + r[0].transcript.trim();
       }
-      if (interim && curLang === 'ar' && autoErabEnabled && quranReady){
-        interim = applyAutoQuranErab(interim);
+      if (interim){
+        if (curLang === 'ar' && autoErabEnabled && quranReady) interim = applyAutoQuranErab(interim);
+        else if (curLang === 'en') interim = applyEnglishCapitalization(finalText, interim);
       }
       var sep = (!finalText || /\n$/.test(finalText) || /\s$/.test(finalText)) ? "" : " ";
-      ta.value = interim ? (finalText + sep + interim) : finalText;
+      var combined = interim ? (finalText + sep + interim) : finalText;
+      if (curLang === 'en') combined = capitalizeExistingEnglishSentences(combined);
+      ta.value = combined;
       autosave();
     };
     rec.onend = function(){
-      if (wantListening) {
-        try{
-          rec.lang = L().rec;
-          rec.start();
-        }catch(e){}
-      }
+      if (wantListening){ try{ rec.lang = L().rec; rec.start(); }catch(e){} }
     };
     rec.onerror = function(ev){
       if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed'){
@@ -711,15 +569,10 @@
   }
 
   function toggleMic(){
-    if (!rec){
-      showWarn("اس براؤزر میں بول کر لکھنے کی سہولت دستیاب نہیں ہے۔");
-      return;
-    }
+    if (!rec){ showWarn("اس براؤزر میں بول کر لکھنے کی سہولت دستیاب نہیں ہے۔"); return; }
     hideWarn();
     if (!wantListening){
-      finalText = ta.value;
-      wantListening = true;
-      rec.lang = L().rec;
+      finalText = ta.value; wantListening = true; rec.lang = L().rec;
       micBtn.classList.add('listening');
       micBtn.childNodes[0].textContent = "⏹️ بولنا بند کریں ";
       status.className = "on";
@@ -738,44 +591,79 @@
   }
   micBtn.addEventListener('click', toggleMic);
 
-  // Read Aloud supporting Urdu, Arabic, and English
+  // Read Aloud (speechSynthesis with full-text chunking + fallback)
   var listenBtn = document.getElementById('listenBtn');
-  var currentAudio = null;
+  var currentAudio = null, ttsPlaying = false;
 
   function stopAudio(){
-    if (currentAudio){
-      currentAudio.pause();
-      currentAudio = null;
+    ttsPlaying = false;
+    if (window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+    if (currentAudio){ currentAudio.pause(); currentAudio = null; }
+  }
+
+  function pickBestVoice(){
+    var voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
+    if (!voices.length) return null;
+    var selectedUri = voiceSelect.value;
+    if (selectedUri){
+      for (var i = 0; i < voices.length; i++){
+        if (voices[i].voiceURI === selectedUri) return voices[i];
+      }
     }
+    var prefix = curLang === "ur" ? "ur" : (curLang === "ar" ? "ar" : "en");
+    var best = null, bestScore = -1;
+    for (var j = 0; j < voices.length; j++){
+      var sc = scoreVoice(voices[j], prefix);
+      if (sc > bestScore){ bestScore = sc; best = voices[j]; }
+    }
+    return bestScore >= 20 ? best : null;
+  }
+
+  function speakChunks(chunks, voice){
+    if (!ttsPlaying || !chunks.length){
+      ttsPlaying = false;
+      status.textContent = "✓ سنانا مکمل ہوا";
+      return;
+    }
+    var chunk = chunks.shift();
+    var utter = new SpeechSynthesisUtterance(chunk);
+    utter.lang = L().rec;
+    if (voice) utter.voice = voice;
+    utter.rate = 0.96;
+    utter.onend = function(){ speakChunks(chunks, voice); };
+    utter.onerror = function(){ stopAudio(); status.textContent = "خرابی"; };
+    window.speechSynthesis.speak(utter);
   }
 
   listenBtn.addEventListener('click', function(){
     var t = ta.value.trim();
     if (!t){ showWarn("پہلے کچھ لکھوائیں — متن خالی ہے۔"); return; }
-
-    if (currentAudio && !currentAudio.paused){
+    if (ttsPlaying || (currentAudio && !currentAudio.paused)){
       stopAudio();
       status.textContent = "سننا روک دیا گیا";
       return;
     }
-
     if (wantListening) toggleMic();
-    status.textContent = "🔊 قدرتی آواز میں سنایا جا رہا ہے…";
+    hideWarn();
 
-    var encodedText = encodeURIComponent(t.slice(0, 200));
-    var audioUrl = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + L().gtl + "&q=" + encodedText;
+    if (window.speechSynthesis){
+      var voice = pickBestVoice();
+      var chunks = t.match(/[^.۔!?؟\n]+[.۔!?؟\n]?/g) || [t];
+      chunks = chunks.map(function(c){ return c.trim(); }).filter(Boolean);
+      if (voice || chunks.length){
+        ttsPlaying = true;
+        status.textContent = "🔊 سنا جا رہا ہے…";
+        speakChunks(chunks, voice);
+        return;
+      }
+    }
 
+    // Fallback cloud audio
+    var audioUrl = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + L().gtl + "&q=" + encodeURIComponent(t.slice(0, 200));
     currentAudio = new Audio(audioUrl);
-    currentAudio.play().then(function(){
-      status.textContent = "🔊 سنا جا رہا ہے…";
-    }).catch(function(err){
-      showWarn("آواز چلانے میں انٹرنیٹ کا مسئلہ پیش آیا۔");
-      status.textContent = "خرابی";
-    });
-
-    currentAudio.onended = function(){
-      status.textContent = "✓ سنانا مکمل ہوا";
-    };
+    status.textContent = "🔊 سنا جا رہا ہے…";
+    currentAudio.play().catch(function(){ showWarn("آواز چلانے میں انٹرنیٹ کا مسئلہ پیش آیا۔"); status.textContent = "خرابی"; });
+    currentAudio.onended = function(){ status.textContent = "✓ سنانا مکمل ہوا"; };
   });
 
   document.getElementById('copyBtn').addEventListener('click', function(){
