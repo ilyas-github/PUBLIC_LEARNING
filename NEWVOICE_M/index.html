@@ -115,7 +115,7 @@
   .lang-wrap{padding:0 16px 10px;flex-shrink:0}
   .segmented{
     display:grid;
-    grid-template-columns:repeat(4,1fr);
+    grid-template-columns:repeat(3,1fr);
     background:var(--surface-2);
     border-radius:14px;
     padding:4px;
@@ -124,11 +124,10 @@
   }
   .seg-btn{
     border:none;background:transparent;color:var(--muted);
-    border-radius:10px;padding:8px 4px;
-    font-size:12.5px;font-weight:600;cursor:pointer;
+    border-radius:10px;padding:8px 6px;
+    font-size:14px;font-weight:600;cursor:pointer;
     transition:all .18s ease;
     font-family:'Inter','Noto Nastaliq Urdu','Amiri',sans-serif;
-    white-space:nowrap;
   }
   .seg-btn.active{
     background:var(--surface);
@@ -170,11 +169,6 @@
     color:var(--accent);
   }
   body.dark .chip.active-toggle{color:#a7f3d0}
-  .chip.dual-switch{
-    background:var(--gold-soft);
-    border-color:var(--gold);
-    color:var(--gold);
-  }
   .chip.erab{
     font-family:'Amiri',serif;
     font-size:21px;
@@ -250,8 +244,8 @@
     font-family:'Inter',system-ui,sans-serif;
     line-height:1.55;
   }
-  textarea[lang="ar-SA"],textarea[lang="ur-ar"]{
-    font-family:'Amiri','Noto Nastaliq Urdu','Traditional Arabic',serif;
+  textarea[lang="ar-SA"]{
+    font-family:'Amiri','Traditional Arabic',serif;
     line-height:2.0;
   }
   textarea::placeholder{color:var(--muted);opacity:.7}
@@ -366,12 +360,10 @@
       <button class="seg-btn" data-lang="ur">اردو</button>
       <button class="seg-btn" data-lang="en">English</button>
       <button class="seg-btn" data-lang="ar">العربية</button>
-      <button class="seg-btn" data-lang="ur-ar">UR+AR</button>
     </div>
   </div>
 
   <div class="chips-scroll" id="toolsRow">
-    <button class="chip dual-switch hide" id="dualLangBtn" title="Switch Dual Mode speech/TTS routing">UR / AR: AUTO</button>
     <button class="chip" id="fullStopBtn">۔ Full Stop</button>
     <button class="chip" id="newParaBtn">¶ New Paragraph</button>
     <button class="chip active-toggle hide" id="autoErabToggle">✓ Auto E'rab</button>
@@ -433,7 +425,6 @@
   var themeBtn = document.getElementById('themeBtn');
   var fontVal = document.getElementById('fontVal');
   var autoErabToggle = document.getElementById('autoErabToggle');
-  var dualLangBtn = document.getElementById('dualLangBtn');
   var toastTimer = null;
 
   function toast(msg){
@@ -661,64 +652,27 @@
     return vowelized.join(" ");
   }
 
-  // Urdu vs Arabic Detection for Dual Mode
-  function detectUrOrAr(text){
-    var clean = stripDiacritics(text || "");
-    if (/[ٹڈڑںہےپچگک]/.test(clean)) return "ur";
-    var norm = normalizeArabicForMatch(clean);
-    if (quranReady && norm && quranWordMap[norm]) return "ar";
-    if (/[ةذظصضطث]/.test(clean)) return "ar";
-    if (/\b(کا|کے|کی|ہے|ہیں|میں|سے|کو|اور|یہ|وہ|نہ|کیا|تھا|تھی|تھے)\b/.test(clean)) return "ur";
-    return "ur";
-  }
-
-  // Dual Mode override: AUTO -> UR -> AR
-  var DUAL_STATES = ["AUTO", "UR", "AR"];
-  var dualIdx = 0;
-  function dualOverride(){ return DUAL_STATES[dualIdx]; }
-  function updateDualBtn(){
-    dualLangBtn.textContent = "UR / AR: " + dualOverride();
-  }
-  dualLangBtn.addEventListener('click', function(){
-    dualIdx = (dualIdx + 1) % DUAL_STATES.length;
-    updateDualBtn();
-    toast("Dual Mode: " + dualOverride());
-    beep(860, 60);
-    if (curLang === 'ur-ar' && wantListening) startListening();
-  });
-
   // Languages
   var LANGS = {
     ur: { rec:"ur-PK", gtl:"ur", dir:"rtl", label:"اردو", stopChar:"۔", ph:"آپ کی بات یہاں لکھی جائے گی…", hint:'Say: "ختم" / "نقطہ"  ·  "نیا پیراگراف"' },
     en: { rec:"en-US", gtl:"en", dir:"ltr", label:"English", stopChar:".", ph:"Tap the mic and start speaking…", hint:'Say: "period" / "full stop"  ·  "new paragraph"' },
-    ar: { rec:"ar-SA", gtl:"ar", dir:"rtl", label:"العربية", stopChar:".", ph:"تحدث بالعربية أو بالقرآن…", hint:'قل: "نقطة"  ·  "فقرة جديدة" / "سطر جديد"' },
-    "ur-ar": { rec:"ar-SA", gtl:"ur", dir:"rtl", label:"UR + AR", stopChar:"۔", ph:"اُردو اور عربی ملا کر بولیں…", hint:'Dual Mode: auto-detects UR/AR · use UR/AR chip to force' }
+    ar: { rec:"ar-SA", gtl:"ar", dir:"rtl", label:"العربية", stopChar:".", ph:"تحدث بالعربية أو بالقرآن…", hint:'قل: "نقطة"  ·  "فقرة جديدة" / "سطر جديد"' }
   };
   var curLang = lsGet("ud_lang", "ur");
+  if (!LANGS[curLang]) curLang = "ur";
   function L(){ return LANGS[curLang] || LANGS.ur; }
-
-  function activeRecLang(){
-    if (curLang === "ur-ar"){
-      var ov = dualOverride();
-      if (ov === "UR") return "ur-PK";
-      return "ar-SA";
-    }
-    return L().rec;
-  }
 
   function applyLang(){
     var l = L();
     ta.dir = l.dir;
-    ta.lang = curLang === "ur-ar" ? "ur-ar" : l.rec;
+    ta.lang = l.rec;
     ta.placeholder = l.ph;
     hintLine.textContent = l.hint;
     var segs = document.querySelectorAll('.seg-btn');
     for (var i = 0; i < segs.length; i++){
       segs[i].classList.toggle('active', segs[i].getAttribute('data-lang') === curLang);
     }
-    var isAr = curLang === 'ar' || curLang === 'ur-ar';
-    var isDual = curLang === 'ur-ar';
-    dualLangBtn.classList.toggle('hide', !isDual);
+    var isAr = curLang === 'ar';
     autoErabToggle.classList.toggle('hide', !isAr);
     document.getElementById('stripErabBtn').classList.toggle('hide', !isAr);
     erabBadge.classList.toggle('hide', !isAr);
@@ -793,22 +747,11 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null, wantListening = false;
 
-  function shouldApplyErab(chunk){
-    if (curLang === "ar") return true;
-    if (curLang === "ur-ar"){
-      var ov = dualOverride();
-      if (ov === "AR") return true;
-      if (ov === "UR") return false;
-      return detectUrOrAr(chunk) === "ar";
-    }
-    return false;
-  }
-
   function appendSpoken(base, addition){
     var cmd = processVoiceCommands(addition);
     if (cmd.handled || !cmd.text) return finalText;
     var clean = cmd.text;
-    if (shouldApplyErab(clean)){
+    if (curLang === 'ar'){
       clean = applyAutoArabicErab(clean);
     } else if (curLang === 'en'){
       clean = applyEnglishCapitalization(base, clean);
@@ -832,7 +775,7 @@
         else interim += (interim ? " " : "") + res[0].transcript.trim();
       }
       if (interim){
-        if (shouldApplyErab(interim)){
+        if (curLang === 'ar' && autoErabEnabled){
           interim = applyAutoArabicErab(interim);
         } else if (curLang === 'en'){
           interim = applyEnglishCapitalization(finalText, interim);
@@ -847,7 +790,7 @@
     };
     r.onend = function(){
       if (wantListening && rec === r){
-        try{ r.lang = activeRecLang(); r.start(); }catch(e){}
+        try{ r.lang = L().rec; r.start(); }catch(e){}
       }
     };
     r.onerror = function(ev){
@@ -864,7 +807,7 @@
     micBtn.classList.toggle('listening', wantListening);
     micBtn.textContent = wantListening ? "⏹" : "🎤";
     liveDot.classList.toggle('live', wantListening);
-    pauseBtn.disabled = !wantListening && !ttsPlaying;
+    pauseBtn.disabled = !wantListening && !(currentAudio && !currentAudio.paused);
     statusText.textContent = wantListening ? "Listening (" + L().label + ")…" : "Ready to listen";
   }
 
@@ -874,7 +817,7 @@
     finalText = ta.value;
     wantListening = true;
     if (rec){ var old = rec; rec = null; try{ old.stop(); }catch(e){} }
-    rec = createRecognizer(activeRecLang());
+    rec = createRecognizer(L().rec);
     try{ rec.start(); }catch(e){}
     syncMicUI();
     beep(880, 90);
@@ -907,74 +850,39 @@
   }
   applyLang();
 
-  // Dual-Mode Text-to-Speech Queue (Urdu + Arabic)
-  var currentAudio = null, ttsQueue = [], ttsPlaying = false;
+  // Read Aloud
+  var currentAudio = null;
   function stopAudio(){
-    ttsPlaying = false;
-    ttsQueue = [];
     if (currentAudio){ currentAudio.pause(); currentAudio = null; }
     listenBtn.classList.remove('playing');
     listenBtn.textContent = "🔊 Listen";
     pauseBtn.disabled = !wantListening;
   }
+  listenBtn.addEventListener('click', function(){
+    var t = ta.value.trim();
+    if (!t){ toast("Nothing to read yet"); return; }
+    if (currentAudio && !currentAudio.paused){ stopAudio(); statusText.textContent = "Stopped"; return; }
+    if (wantListening) stopListening();
 
-  function buildTtsSegments(text){
-    if (curLang !== "ur-ar"){
-      return [{ lang: L().gtl, text: text.slice(0, 200) }];
-    }
-    var ov = dualOverride();
-    if (ov === "UR" || ov === "AR"){
-      return [{ lang: ov === "AR" ? "ar" : "ur", text: text.slice(0, 200) }];
-    }
-    var words = text.split(/\s+/).filter(Boolean);
-    var segsList = [];
-    for (var i = 0; i < words.length; i++){
-      var w = words[i];
-      var lang = detectUrOrAr(w);
-      var last = segsList[segsList.length - 1];
-      if (last && last.lang === lang && (last.text.length + w.length + 1) <= 180){
-        last.text += " " + w;
-      } else {
-        segsList.push({ lang: lang, text: w });
-      }
-    }
-    return segsList.slice(0, 6);
-  }
-
-  function playNextTts(){
-    if (!ttsPlaying || !ttsQueue.length){
-      stopAudio();
-      statusText.textContent = "Finished reading";
-      return;
-    }
-    var seg = ttsQueue.shift();
-    var url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + seg.lang + "&q=" + encodeURIComponent(seg.text);
+    var url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + L().gtl + "&q=" + encodeURIComponent(t.slice(0, 200));
     currentAudio = new Audio(url);
-    statusText.textContent = "Reading (" + seg.lang.toUpperCase() + ")…";
+    listenBtn.classList.add('playing');
+    listenBtn.textContent = "🔊 Playing…";
+    pauseBtn.disabled = false;
+    statusText.textContent = "Reading aloud…";
     currentAudio.play().catch(function(){
       stopAudio();
       toast("Audio playback failed");
     });
-    currentAudio.onended = function(){ playNextTts(); };
-  }
-
-  listenBtn.addEventListener('click', function(){
-    var t = ta.value.trim();
-    if (!t){ toast("Nothing to read yet"); return; }
-    if (ttsPlaying){ stopAudio(); statusText.textContent = "Stopped"; return; }
-    if (wantListening) stopListening();
-
-    ttsQueue = buildTtsSegments(t);
-    ttsPlaying = true;
-    listenBtn.classList.add('playing');
-    listenBtn.textContent = "🔊 Playing…";
-    pauseBtn.disabled = false;
-    playNextTts();
+    currentAudio.onended = function(){
+      stopAudio();
+      statusText.textContent = "Finished reading";
+    };
   });
 
   pauseBtn.addEventListener('click', function(){
     if (wantListening) stopListening();
-    if (ttsPlaying) stopAudio();
+    if (currentAudio) stopAudio();
     statusText.textContent = "Ready to listen";
   });
 
