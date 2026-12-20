@@ -146,6 +146,7 @@
   body.hc .punct-btn{background:#243047;color:#f5efe0;border:2px solid #6b7b9c}
   body.hc .voice-hint,body.hc #erabBar .erab-label,body.hc #quranSyncNote{color:#e3d4ad}
   body.hc .erab-btn{background:#262116;color:#f7d47c;border:2px solid #b88c2a}
+  body.hc .erab-btn:hover{background:#362e1d}
   body.hc .erab-btn.clear-erab{background:#471925;color:#ffd4da;border-color:#c95367}
   body.hc .fbtn{background:#273247;color:#f5efe0;border:2px solid #6b7b9c}
   body.hc .voice-select{background:#171f2e;color:#f7f2e4;border-color:#c99b38}
@@ -157,7 +158,7 @@
 <body>
 <div class="wrap">
   <header>
-    <span class="ver">VERSION 8.7 (English Caps + Better Read-Aloud Voices)</span>
+    <span class="ver">VERSION 8.8 (Command Fix + Reliable Read-Aloud)</span>
     <h1>اردو بول کر لکھیں</h1>
     <p class="sub">بولیں — لکھا ہوا متن خود بخود آ جائے گا</p>
     <details class="dedication"><summary style="cursor:pointer;font-size:22px">🌹 پیغام / Message</summary>ایک پیارے دوست کے لیے، محبت کے ساتھ بنایا گیا — آپ بس بولیں، آپ کے مضامین خود لکھے جائیں گے۔ لکھتے رہیے، آپ کے الفاظ قیمتی ہیں۔ 🌹<br><span class="en">Made with love for a dear friend — just speak, and your articles will write themselves. Keep writing; your words matter.</span></details>
@@ -295,7 +296,6 @@
   slider.addEventListener('input', function(){ setFont(parseInt(slider.value,10)); });
   setFont(fontSize);
 
-  // English Capitalization Helpers (matching mobile version)
   function shouldCapitalizeStart(prevText){
     if (!prevText) return true;
     var trimmed = prevText.replace(/\s+$/, "");
@@ -315,7 +315,6 @@
     return out.replace(/([.۔!?؟]\s+)([a-z])/g, function(_, sep, c){ return sep + c.toUpperCase(); });
   }
 
-  // Automatic Quranic E'rab Engine
   var autoErabEnabled = lsGet("ud_auto_erab", "1") !== "0";
   var quranVerses = [], quranReady = false;
   function updateAutoErabUI(){
@@ -406,7 +405,6 @@
   var curLang = lsGet("ud_lang", "ur");
   function L(){ return LANGS[curLang] || LANGS.ur; }
 
-  // Voice Selection (speechSynthesis)
   var availableVoices = [];
   function scoreVoice(v, langPrefix){
     var score = 0;
@@ -464,44 +462,88 @@
   }
   applyLang();
 
-  // Punctuation Helpers & Voice Commands
+  // Punctuation Helpers & Robust Voice Command Parser
+  function insertFullStopOn(base){
+    var mark = L().stopChar;
+    if (!base || !base.trim()) return base;
+    var trimmed = base.replace(/[ \t]+$/, "");
+    if (!/[.۔!?؟]$/.test(trimmed)) return trimmed + mark + " ";
+    if (!/[ \n]$/.test(base)) return base + " ";
+    return base;
+  }
+  function insertNewParagraphOn(base){
+    if (!base || /\n\n$/.test(base)) return base;
+    var noSpaces = base.replace(/[ \t]+$/, "");
+    return /\n$/.test(noSpaces) ? noSpaces + "\n" : noSpaces + "\n\n";
+  }
+
   function insertFullStop(){
-    var mark = L().stopChar, val = ta.value;
-    if (!val.trim()) return;
-    var trimmed = val.replace(/[ \t]+$/, "");
-    if (!/[.۔!?؟]$/.test(trimmed)) ta.value = trimmed + mark + " ";
-    else if (!/[ \n]$/.test(val)) ta.value = val + " ";
+    ta.value = insertFullStopOn(ta.value);
     finalText = ta.value; autosave(); beep(740, 70);
   }
   function insertNewParagraph(){
-    var val = ta.value;
-    if (!val || /\n\n$/.test(val)) return;
-    var base = val.replace(/[ \t]+$/, "");
-    ta.value = /\n$/.test(base) ? base + "\n" : base + "\n\n";
+    ta.value = insertNewParagraphOn(ta.value);
     finalText = ta.value; autosave(); beep(660, 80);
   }
   document.getElementById('fullStopBtn').addEventListener('click', function(){ insertFullStop(); ta.focus(); });
   document.getElementById('newParaBtn').addEventListener('click', function(){ insertNewParagraph(); ta.focus(); });
 
-  function processVoiceCommands(rawChunk){
-    var cleaned = (rawChunk || "").replace(/\s+/g, " ").trim();
-    if (!cleaned) return { handledAsCommand:true, text:"" };
-    var lower = cleaned.toLowerCase();
+  function applyCommandTokensToText(baseText, rawChunk, allowSideEffects){
+    var cleaned = stripDiacritics(rawChunk || "").replace(/\s+/g, " ").trim();
+    if (!cleaned) return { text: baseText, consumedAll: true };
+
+    var lower = cleaned.toLowerCase().replace(/[.،۔!?؟]+$/g, "").trim();
+    var bareAr = cleaned.replace(/[.،۔!?؟]+$/g, "").trim();
+
+    // Standalone commands
     if (lower === "period" || lower === "full stop" || lower === "dot" ||
-        cleaned === "ختم" || cleaned === "نقطہ" || cleaned === "فل اسٹاپ" ||
-        cleaned === "نقطة" || cleaned === "نقطه"){ insertFullStop(); return { handledAsCommand:true, text:"" }; }
+        bareAr === "ختم" || bareAr === "نقطہ" || bareAr === "فل اسٹاپ" ||
+        bareAr === "نقطة" || bareAr === "نقطه"){
+      var afterStop = insertFullStopOn(baseText);
+      if (allowSideEffects && afterStop !== baseText) beep(740, 70);
+      return { text: afterStop, consumedAll: true };
+    }
     if (lower === "new paragraph" || lower === "next paragraph" || lower === "new line" || lower === "next line" ||
-        cleaned === "نیا پیراگراف" || cleaned === "نئی پیراگراف" || cleaned === "نئی لائن" || cleaned === "نیا سطر" ||
-        cleaned === "فقرة جديدة" || cleaned === "سطر جديد"){ insertNewParagraph(); return { handledAsCommand:true, text:"" }; }
-    var out = cleaned
-      .replace(/\b(new paragraph|next paragraph|new line)\b/gi, "\n\n")
-      .replace(/\b(period|full stop)\b/gi, L().stopChar + " ")
-      .replace(/(نیا پیراگراف|نئی پیراگراف|نئی لائن)/g, "\n\n")
-      .replace(/(ختم|نقطہ)/g, L().stopChar + " ")
-      .replace(/(فقرة جديدة|سطر جديد)/g, "\n\n")
-      .replace(/\bنقطة\b/g, L().stopChar + " ")
-      .replace(/[ \t]*\n\n[ \t]*/g, "\n\n").replace(/ {2,}/g, " ").trim();
-    return { handledAsCommand:false, text:out };
+        bareAr === "نیا پیراگراف" || bareAr === "نئی پیراگراف" || bareAr === "نئی لائن" || bareAr === "نیا سطر" ||
+        bareAr === "فقرة جديدة" || bareAr === "سطر جديد"){
+      var afterPara = insertNewParagraphOn(baseText);
+      if (allowSideEffects && afterPara !== baseText) beep(660, 80);
+      return { text: afterPara, consumedAll: true };
+    }
+
+    // Embedded commands inside a longer phrase
+    var tokenPattern = /(new paragraph|next paragraph|new line|period|full stop|نیا پیراگراف|نئی پیراگراف|نئی لائن|نیا سطر|ختم|نقطہ|فل اسٹاپ|فقرة جديدة|سطر جديد|نقطة|نقطه)/gi;
+    var parts = cleaned.split(tokenPattern);
+    if (parts.length === 1){
+      return { text: null, consumedAll: false, plain: cleaned };
+    }
+
+    var out = baseText;
+    for (var p = 0; p < parts.length; p++){
+      var seg = parts[p];
+      if (!seg) continue;
+      var segLower = seg.toLowerCase().trim();
+      var segBare = seg.trim();
+
+      if (segLower === "period" || segLower === "full stop" ||
+          segBare === "ختم" || segBare === "نقطہ" || segBare === "فل اسٹاپ" ||
+          segBare === "نقطة" || segBare === "نقطه"){
+        out = insertFullStopOn(out);
+      } else if (segLower === "new paragraph" || segLower === "next paragraph" || segLower === "new line" ||
+                 segBare === "نیا پیراگراف" || segBare === "نئی پیراگراف" || segBare === "نئی لائن" || segBare === "نیا سطر" ||
+                 segBare === "فقرة جديدة" || segBare === "سطر جديد"){
+        out = insertNewParagraphOn(out);
+      } else {
+        var piece = seg.replace(/\s+/g, " ").trim();
+        if (!piece) continue;
+        if (curLang === 'ar') piece = applyAutoQuranErab(piece);
+        else if (curLang === 'en') piece = applyEnglishCapitalization(out, piece);
+        if (!out) out = piece;
+        else if (/\n$/.test(out)) out += piece;
+        else out += (/\s$/.test(out) ? "" : " ") + piece;
+      }
+    }
+    return { text: out, consumedAll: true };
   }
 
   var erabBtns = document.querySelectorAll('.erab-btn[data-mark]');
@@ -521,14 +563,14 @@
     beep(520, 100);
   });
 
-  // Speech Recognition
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null, wantListening = false, finalText = ta.value || "";
 
   function appendSpoken(base, addition){
-    var cmdRes = processVoiceCommands(addition);
-    if (cmdRes.handledAsCommand || !cmdRes.text) return finalText;
-    var clean = cmdRes.text;
+    var cmdRes = applyCommandTokensToText(base, addition, true);
+    if (cmdRes.consumedAll) return cmdRes.text;
+
+    var clean = cmdRes.plain;
     if (curLang === 'ar') clean = applyAutoQuranErab(clean);
     else if (curLang === 'en') clean = applyEnglishCapitalization(base, clean);
     if (!base) return clean;
@@ -544,10 +586,20 @@
       var interim = "";
       for (var i = ev.resultIndex; i < ev.results.length; i++){
         var r = ev.results[i];
-        if (r.isFinal) finalText = appendSpoken(finalText, r[0].transcript);
-        else interim += (interim ? " " : "") + r[0].transcript.trim();
+        if (r.isFinal){
+          finalText = appendSpoken(finalText, r[0].transcript);
+        } else {
+          interim += (interim ? " " : "") + r[0].transcript.trim();
+        }
       }
       if (interim){
+        var liveCmd = applyCommandTokensToText(finalText, interim, false);
+        if (liveCmd.consumedAll){
+          ta.value = curLang === 'en' ? capitalizeExistingEnglishSentences(liveCmd.text) : liveCmd.text;
+          autosave();
+          return;
+        }
+        interim = liveCmd.plain;
         if (curLang === 'ar' && autoErabEnabled && quranReady) interim = applyAutoQuranErab(interim);
         else if (curLang === 'en') interim = applyEnglishCapitalization(finalText, interim);
       }
@@ -591,36 +643,49 @@
   }
   micBtn.addEventListener('click', toggleMic);
 
-  // Read Aloud (speechSynthesis with full-text chunking + fallback)
+  // Reliable Read Aloud (speechSynthesis with safe cancel + cloud audio fallback)
   var listenBtn = document.getElementById('listenBtn');
-  var currentAudio = null, ttsPlaying = false;
+  var currentAudio = null, ttsPlaying = false, ttsTimer = null;
 
   function stopAudio(){
     ttsPlaying = false;
+    clearTimeout(ttsTimer);
     if (window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} }
     if (currentAudio){ currentAudio.pause(); currentAudio = null; }
   }
 
-  function pickBestVoice(){
-    var voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
-    if (!voices.length) return null;
-    var selectedUri = voiceSelect.value;
-    if (selectedUri){
-      for (var i = 0; i < voices.length; i++){
-        if (voices[i].voiceURI === selectedUri) return voices[i];
-      }
+  function playCloudQueue(chunks){
+    if (!ttsPlaying || !chunks.length){
+      ttsPlaying = false;
+      status.textContent = "✓ سنانا مکمل ہوا";
+      return;
     }
-    var prefix = curLang === "ur" ? "ur" : (curLang === "ar" ? "ar" : "en");
-    var best = null, bestScore = -1;
-    for (var j = 0; j < voices.length; j++){
-      var sc = scoreVoice(voices[j], prefix);
-      if (sc > bestScore){ bestScore = sc; best = voices[j]; }
-    }
-    return bestScore >= 20 ? best : null;
+    var part = chunks.shift().slice(0, 190);
+    var audioUrl = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + L().gtl + "&q=" + encodeURIComponent(part);
+    currentAudio = new Audio(audioUrl);
+    currentAudio.play().then(function(){
+      status.textContent = "🔊 سنا جا رہا ہے…";
+    }).catch(function(){
+      stopAudio();
+      showWarn("آواز چلانے میں انٹرنیٹ یا براؤزر کا مسئلہ پیش آیا۔");
+      status.textContent = "خرابی";
+    });
+    currentAudio.onended = function(){ playCloudQueue(chunks); };
   }
 
-  function speakChunks(chunks, voice){
-    if (!ttsPlaying || !chunks.length){
+  function pickExplicitVoice(){
+    var selectedUri = voiceSelect.value;
+    if (!selectedUri || !window.speechSynthesis) return null;
+    var voices = window.speechSynthesis.getVoices() || [];
+    for (var i = 0; i < voices.length; i++){
+      if (voices[i].voiceURI === selectedUri) return voices[i];
+    }
+    return null;
+  }
+
+  function speakChunks(chunks, explicitVoice, fallbackChunks){
+    if (!ttsPlaying) return;
+    if (!chunks.length){
       ttsPlaying = false;
       status.textContent = "✓ سنانا مکمل ہوا";
       return;
@@ -628,11 +693,24 @@
     var chunk = chunks.shift();
     var utter = new SpeechSynthesisUtterance(chunk);
     utter.lang = L().rec;
-    if (voice) utter.voice = voice;
+    if (explicitVoice) utter.voice = explicitVoice;
     utter.rate = 0.96;
-    utter.onend = function(){ speakChunks(chunks, voice); };
-    utter.onerror = function(){ stopAudio(); status.textContent = "خرابی"; };
-    window.speechSynthesis.speak(utter);
+    var started = false;
+    utter.onstart = function(){ started = true; status.textContent = "🔊 سنا جا رہا ہے…"; };
+    utter.onend = function(){ speakChunks(chunks, explicitVoice, fallbackChunks); };
+    utter.onerror = function(){
+      if (!started && fallbackChunks && fallbackChunks.length){
+        playCloudQueue(fallbackChunks);
+      } else {
+        stopAudio();
+        status.textContent = "خرابی";
+      }
+    };
+    try{
+      window.speechSynthesis.speak(utter);
+    }catch(e){
+      playCloudQueue(fallbackChunks || [chunk]);
+    }
   }
 
   listenBtn.addEventListener('click', function(){
@@ -646,24 +724,23 @@
     if (wantListening) toggleMic();
     hideWarn();
 
-    if (window.speechSynthesis){
-      var voice = pickBestVoice();
-      var chunks = t.match(/[^.۔!?؟\n]+[.۔!?؟\n]?/g) || [t];
-      chunks = chunks.map(function(c){ return c.trim(); }).filter(Boolean);
-      if (voice || chunks.length){
-        ttsPlaying = true;
-        status.textContent = "🔊 سنا جا رہا ہے…";
-        speakChunks(chunks, voice);
-        return;
-      }
-    }
+    var rawChunks = t.match(/[^.۔!?؟\n]+[.۔!?؟\n]?/g) || [t];
+    var chunks = rawChunks.map(function(c){ return c.trim(); }).filter(Boolean);
+    var fallbackChunks = chunks.slice();
 
-    // Fallback cloud audio
-    var audioUrl = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + L().gtl + "&q=" + encodeURIComponent(t.slice(0, 200));
-    currentAudio = new Audio(audioUrl);
+    ttsPlaying = true;
     status.textContent = "🔊 سنا جا رہا ہے…";
-    currentAudio.play().catch(function(){ showWarn("آواز چلانے میں انٹرنیٹ کا مسئلہ پیش آیا۔"); status.textContent = "خرابی"; });
-    currentAudio.onended = function(){ status.textContent = "✓ سنانا مکمل ہوا"; };
+
+    if (window.speechSynthesis){
+      try{ window.speechSynthesis.cancel(); }catch(e){}
+      var explicitVoice = pickExplicitVoice();
+      ttsTimer = setTimeout(function(){
+        if (!ttsPlaying) return;
+        speakChunks(chunks, explicitVoice, fallbackChunks);
+      }, 60);
+    } else {
+      playCloudQueue(fallbackChunks);
+    }
   });
 
   document.getElementById('copyBtn').addEventListener('click', function(){
