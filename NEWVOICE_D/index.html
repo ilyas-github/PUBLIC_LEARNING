@@ -19,9 +19,6 @@
   header{text-align:center;padding:10px 6px 2px}
   h1{font-size:40px;line-height:2;margin:4px 0 0;color:var(--green-dark)}
   .sub{font-size:20px;line-height:2;color:#333;margin:0}
-  .dedication{background:#fdf3d8;border:2px solid var(--gold);border-radius:14px;
-    font-size:26px;line-height:2.1;color:#4a3400;margin:14px 0 4px;padding:8px 18px 14px}
-  .dedication .en{font-size:14px}
   .ver{display:inline-block;background:var(--gold);color:#fff;font-family:Arial,sans-serif;
     font-size:14px;font-weight:bold;padding:3px 12px;border-radius:20px;direction:ltr}
   #warn{display:none;background:#ffe3e3;border:3px solid var(--red);color:#5d000d;
@@ -121,7 +118,6 @@
   #text{order:7;min-height:260px;height:46vh}
   .meta{order:8} .fontrow{order:9} .row{order:10}
   h1{font-size:30px;line-height:1.7}
-  summary{cursor:pointer}
 
   /* Refined Dark Mode: Warm Midnight Slate, Ivory & Gold */
   body.hc{background:#121826;color:#f5efe0}
@@ -130,7 +126,6 @@
   body.hc #saved{color:#52d18c}
   body.hc #status.on{color:#ff6b7a}
   body.hc #status.off{color:#52d18c}
-  body.hc .dedication{background:#1c2538;color:#f3dfb0;border:2px solid #c99b38}
   body.hc .ver{background:#c99b38;color:#121826}
   body.hc #warn{background:#381620;border-color:#ff6b7a;color:#ffd6dc}
   body.hc #topRow{background:#121826}
@@ -158,10 +153,9 @@
 <body>
 <div class="wrap">
   <header>
-    <span class="ver">VERSION 8.10 (آپ Fix + Broadened Voice Commands)</span>
+    <span class="ver">VERSION 8.11 (Urdu Madda Fixes + Downloads Export)</span>
     <h1>اردو بول کر لکھیں</h1>
     <p class="sub">بولیں — لکھا ہوا متن خود بخود آ جائے گا</p>
-    <details class="dedication"><summary style="cursor:pointer;font-size:22px">🌹 پیغام / Message</summary>ایک پیارے دوست کے لیے، محبت کے ساتھ بنایا گیا — آپ بس بولیں، آپ کے مضامین خود لکھے جائیں گے۔ لکھتے رہیے، آپ کے الفاظ قیمتی ہیں۔ 🌹<br><span class="en">Made with love for a dear friend — just speak, and your articles will write themselves. Keep writing; your words matter.</span></details>
   </header>
 
   <div id="warn" role="alert"></div>
@@ -221,8 +215,8 @@
   </div>
 
   <div class="row">
-    <button class="btn" id="saveTxtBtn">💾 محفوظ کریں<small>Save as text file</small></button>
-    <button class="btn" id="saveDocBtn">📄 ورڈ فائل<small>Save as Word file (.docx)</small></button>
+    <button class="btn" id="saveTxtBtn">💾 محفوظ کریں<small>Save as text file (.txt)</small></button>
+    <button class="btn" id="saveDocBtn">📄 ورڈ فائل<small>Save as Word file (.doc)</small></button>
     <button class="btn grey" id="copyBtn">📋 کاپی کریں<small>Copy text</small></button>
     <button class="btn grey" id="themeBtn">🌓 رات کا انداز<small>Midnight slate mode</small></button>
   </div>
@@ -315,9 +309,22 @@
     return out.replace(/([.۔!?؟]\s+)([a-z])/g, function(_, sep, c){ return sep + c.toUpperCase(); });
   }
 
+  // Restore dropped Urdu Alif-Madda on common words (اپ -> آپ, اج -> آج, etc.)
+  var URDU_MADDA_MAP = {
+    "اپ": "آپ",
+    "اج": "آج",
+    "ام": "آم",
+    "اگ": "آگ",
+    "اس": "آس",
+    "ان": "آن",
+    "اب": "آب",
+    "اے": "آئے"
+  };
   function fixUrduSpelling(chunk){
     if (!chunk) return chunk;
-    return chunk.replace(/(^|[\s۔،.!?؟(])اپ(?=$|[\s۔،.!?؟)])/g, "$1آپ");
+    return chunk.replace(/(^|[\s۔،.!?؟(])([ا](?:پ|ج|م|گ|س|ن|ب|ے))(?=$|[\s۔،.!?؟)])/g, function(_, prefix, word){
+      return prefix + (URDU_MADDA_MAP[word] || word);
+    });
   }
 
   var autoErabEnabled = lsGet("ud_auto_erab", "1") !== "0";
@@ -736,6 +743,48 @@
     } else {
       playCloudQueue(chunks);
     }
+  });
+
+  // Downloads Export (.txt and Word-compatible .doc)
+  function downloadBlob(blob, filename){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+  function escapeHtml(s){
+    return String(s || "").replace(/[&<>"']/g, function(c){
+      return ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c];
+    });
+  }
+
+  document.getElementById('saveTxtBtn').addEventListener('click', function(){
+    var t = ta.value;
+    if (!t.trim()){ showWarn("محفوظ کرنے کے لیے پہلے کچھ لکھیں۔"); return; }
+    hideWarn();
+    var blob = new Blob(["\uFEFF" + t], { type: "text/plain;charset=utf-8" });
+    downloadBlob(blob, "suno_article.txt");
+    savedEl.textContent = "Downloads میں محفوظ ہو گیا (.txt) ✓";
+    beep(990, 120);
+  });
+
+  document.getElementById('saveDocBtn').addEventListener('click', function(){
+    var t = ta.value;
+    if (!t.trim()){ showWarn("ورڈ فائل بنانے کے لیے پہلے کچھ لکھیں۔"); return; }
+    hideWarn();
+    var dir = L().dir;
+    var paras = t.split(/\n+/).map(function(p){
+      return '<p dir="' + dir + '" style="font-size:18pt;line-height:1.8;margin:0 0 12pt 0;">' + escapeHtml(p) + '</p>';
+    }).join("");
+    var docHtml = '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="' + L().gtl + '" dir="' + dir + '"><head><meta charset="utf-8"><title>Suno Article</title></head><body>' + paras + '</body></html>';
+    var blob = new Blob(["\uFEFF" + docHtml], { type: "application/msword;charset=utf-8" });
+    downloadBlob(blob, "suno_article.doc");
+    savedEl.textContent = "Downloads میں محفوظ ہو گیا (.doc) ✓";
+    beep(990, 120);
   });
 
   document.getElementById('copyBtn').addEventListener('click', function(){
