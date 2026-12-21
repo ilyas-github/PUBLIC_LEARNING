@@ -158,7 +158,7 @@
 <body>
 <div class="wrap">
   <header>
-    <span class="ver">VERSION 8.8 (Command Fix + Reliable Read-Aloud)</span>
+    <span class="ver">VERSION 8.9 (UR/AR Audio TTS Restored + Command Fix)</span>
     <h1>اردو بول کر لکھیں</h1>
     <p class="sub">بولیں — لکھا ہوا متن خود بخود آ جائے گا</p>
     <details class="dedication"><summary style="cursor:pointer;font-size:22px">🌹 پیغام / Message</summary>ایک پیارے دوست کے لیے، محبت کے ساتھ بنایا گیا — آپ بس بولیں، آپ کے مضامین خود لکھے جائیں گے۔ لکھتے رہیے، آپ کے الفاظ قیمتی ہیں۔ 🌹<br><span class="en">Made with love for a dear friend — just speak, and your articles will write themselves. Keep writing; your words matter.</span></details>
@@ -172,7 +172,7 @@
       🎤 بولنا شروع کریں
       <small>Press, then speak — دبائیں اور بولیں</small>
     </button>
-    <button class="btn gold" id="listenBtn">🔊 سنو<small>Listen — natural full-text voice</small></button>
+    <button class="btn gold" id="listenBtn">🔊 سنو<small>Listen — EN speech / UR·AR audio</small></button>
   </div>
 
   <div class="row" id="langRow">
@@ -495,7 +495,6 @@
     var lower = cleaned.toLowerCase().replace(/[.،۔!?؟]+$/g, "").trim();
     var bareAr = cleaned.replace(/[.،۔!?؟]+$/g, "").trim();
 
-    // Standalone commands
     if (lower === "period" || lower === "full stop" || lower === "dot" ||
         bareAr === "ختم" || bareAr === "نقطہ" || bareAr === "فل اسٹاپ" ||
         bareAr === "نقطة" || bareAr === "نقطه"){
@@ -511,7 +510,6 @@
       return { text: afterPara, consumedAll: true };
     }
 
-    // Embedded commands inside a longer phrase
     var tokenPattern = /(new paragraph|next paragraph|new line|period|full stop|نیا پیراگراف|نئی پیراگراف|نئی لائن|نیا سطر|ختم|نقطہ|فل اسٹاپ|فقرة جديدة|سطر جديد|نقطة|نقطه)/gi;
     var parts = cleaned.split(tokenPattern);
     if (parts.length === 1){
@@ -643,7 +641,7 @@
   }
   micBtn.addEventListener('click', toggleMic);
 
-  // Reliable Read Aloud (speechSynthesis with safe cancel + cloud audio fallback)
+  // Read Aloud: speechSynthesis for English, cloud audio queue for Urdu & Arabic
   var listenBtn = document.getElementById('listenBtn');
   var currentAudio = null, ttsPlaying = false, ttsTimer = null;
 
@@ -683,34 +681,21 @@
     return null;
   }
 
-  function speakChunks(chunks, explicitVoice, fallbackChunks){
+  function speakEnglishChunks(chunks, explicitVoice){
     if (!ttsPlaying) return;
     if (!chunks.length){
       ttsPlaying = false;
       status.textContent = "✓ سنانا مکمل ہوا";
       return;
     }
-    var chunk = chunks.shift();
-    var utter = new SpeechSynthesisUtterance(chunk);
+    var utter = new SpeechSynthesisUtterance(chunks.shift());
     utter.lang = L().rec;
     if (explicitVoice) utter.voice = explicitVoice;
     utter.rate = 0.96;
-    var started = false;
-    utter.onstart = function(){ started = true; status.textContent = "🔊 سنا جا رہا ہے…"; };
-    utter.onend = function(){ speakChunks(chunks, explicitVoice, fallbackChunks); };
-    utter.onerror = function(){
-      if (!started && fallbackChunks && fallbackChunks.length){
-        playCloudQueue(fallbackChunks);
-      } else {
-        stopAudio();
-        status.textContent = "خرابی";
-      }
-    };
-    try{
-      window.speechSynthesis.speak(utter);
-    }catch(e){
-      playCloudQueue(fallbackChunks || [chunk]);
-    }
+    utter.onstart = function(){ status.textContent = "🔊 سنا جا رہا ہے…"; };
+    utter.onend = function(){ speakEnglishChunks(chunks, explicitVoice); };
+    utter.onerror = function(){ stopAudio(); status.textContent = "خرابی"; };
+    window.speechSynthesis.speak(utter);
   }
 
   listenBtn.addEventListener('click', function(){
@@ -726,20 +711,19 @@
 
     var rawChunks = t.match(/[^.۔!?؟\n]+[.۔!?؟\n]?/g) || [t];
     var chunks = rawChunks.map(function(c){ return c.trim(); }).filter(Boolean);
-    var fallbackChunks = chunks.slice();
 
     ttsPlaying = true;
     status.textContent = "🔊 سنا جا رہا ہے…";
 
-    if (window.speechSynthesis){
+    if (curLang === 'en' && window.speechSynthesis){
       try{ window.speechSynthesis.cancel(); }catch(e){}
       var explicitVoice = pickExplicitVoice();
       ttsTimer = setTimeout(function(){
         if (!ttsPlaying) return;
-        speakChunks(chunks, explicitVoice, fallbackChunks);
+        speakEnglishChunks(chunks, explicitVoice);
       }, 60);
     } else {
-      playCloudQueue(fallbackChunks);
+      playCloudQueue(chunks);
     }
   });
 
