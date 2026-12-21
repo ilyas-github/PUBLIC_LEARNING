@@ -158,7 +158,7 @@
 <body>
 <div class="wrap">
   <header>
-    <span class="ver">VERSION 8.9 (UR/AR Audio TTS Restored + Command Fix)</span>
+    <span class="ver">VERSION 8.10 (آپ Fix + Broadened Voice Commands)</span>
     <h1>اردو بول کر لکھیں</h1>
     <p class="sub">بولیں — لکھا ہوا متن خود بخود آ جائے گا</p>
     <details class="dedication"><summary style="cursor:pointer;font-size:22px">🌹 پیغام / Message</summary>ایک پیارے دوست کے لیے، محبت کے ساتھ بنایا گیا — آپ بس بولیں، آپ کے مضامین خود لکھے جائیں گے۔ لکھتے رہیے، آپ کے الفاظ قیمتی ہیں۔ 🌹<br><span class="en">Made with love for a dear friend — just speak, and your articles will write themselves. Keep writing; your words matter.</span></details>
@@ -315,6 +315,11 @@
     return out.replace(/([.۔!?؟]\s+)([a-z])/g, function(_, sep, c){ return sep + c.toUpperCase(); });
   }
 
+  function fixUrduSpelling(chunk){
+    if (!chunk) return chunk;
+    return chunk.replace(/(^|[\s۔،.!?؟(])اپ(?=$|[\s۔،.!?؟)])/g, "$1آپ");
+  }
+
   var autoErabEnabled = lsGet("ud_auto_erab", "1") !== "0";
   var quranVerses = [], quranReady = false;
   function updateAutoErabUI(){
@@ -462,7 +467,7 @@
   }
   applyLang();
 
-  // Punctuation Helpers & Robust Voice Command Parser
+  // Punctuation Helpers & Broadened Voice Command Parser
   function insertFullStopOn(base){
     var mark = L().stopChar;
     if (!base || !base.trim()) return base;
@@ -488,6 +493,18 @@
   document.getElementById('fullStopBtn').addEventListener('click', function(){ insertFullStop(); ta.focus(); });
   document.getElementById('newParaBtn').addEventListener('click', function(){ insertNewParagraph(); ta.focus(); });
 
+  function isStopToken(lower, bare){
+    return lower === "period" || lower === "full stop" || lower === "fullstop" || lower === "dot" || lower === "stop" ||
+      bare === "ختم" || bare === "نقطہ" || bare === "فل اسٹاپ" || bare === "فل سٹاپ" || bare === "اسٹاپ" ||
+      bare === "نقطة" || bare === "نقطه";
+  }
+  function isParaToken(lower, bare){
+    return lower === "new paragraph" || lower === "next paragraph" || lower === "paragraph" ||
+      lower === "new line" || lower === "next line" ||
+      bare === "نیا پیراگراف" || bare === "نئی پیراگراف" || bare === "نیا فقرہ" || bare === "نئی لائن" ||
+      bare === "نئی سطر" || bare === "نیا سطر" || bare === "فقرة جديدة" || bare === "سطر جديد";
+  }
+
   function applyCommandTokensToText(baseText, rawChunk, allowSideEffects){
     var cleaned = stripDiacritics(rawChunk || "").replace(/\s+/g, " ").trim();
     if (!cleaned) return { text: baseText, consumedAll: true };
@@ -495,22 +512,18 @@
     var lower = cleaned.toLowerCase().replace(/[.،۔!?؟]+$/g, "").trim();
     var bareAr = cleaned.replace(/[.،۔!?؟]+$/g, "").trim();
 
-    if (lower === "period" || lower === "full stop" || lower === "dot" ||
-        bareAr === "ختم" || bareAr === "نقطہ" || bareAr === "فل اسٹاپ" ||
-        bareAr === "نقطة" || bareAr === "نقطه"){
+    if (isStopToken(lower, bareAr)){
       var afterStop = insertFullStopOn(baseText);
       if (allowSideEffects && afterStop !== baseText) beep(740, 70);
       return { text: afterStop, consumedAll: true };
     }
-    if (lower === "new paragraph" || lower === "next paragraph" || lower === "new line" || lower === "next line" ||
-        bareAr === "نیا پیراگراف" || bareAr === "نئی پیراگراف" || bareAr === "نئی لائن" || bareAr === "نیا سطر" ||
-        bareAr === "فقرة جديدة" || bareAr === "سطر جديد"){
+    if (isParaToken(lower, bareAr)){
       var afterPara = insertNewParagraphOn(baseText);
       if (allowSideEffects && afterPara !== baseText) beep(660, 80);
       return { text: afterPara, consumedAll: true };
     }
 
-    var tokenPattern = /(new paragraph|next paragraph|new line|period|full stop|نیا پیراگراف|نئی پیراگراف|نئی لائن|نیا سطر|ختم|نقطہ|فل اسٹاپ|فقرة جديدة|سطر جديد|نقطة|نقطه)/gi;
+    var tokenPattern = /(new paragraph|next paragraph|paragraph|new line|next line|full stop|fullstop|period|stop|نیا پیراگراف|نئی پیراگراف|نیا فقرہ|نئی لائن|نئی سطر|نیا سطر|ختم|نقطہ|فل اسٹاپ|فل سٹاپ|اسٹاپ|فقرة جديدة|سطر جديد|نقطة|نقطه)/gi;
     var parts = cleaned.split(tokenPattern);
     if (parts.length === 1){
       return { text: null, consumedAll: false, plain: cleaned };
@@ -523,18 +536,15 @@
       var segLower = seg.toLowerCase().trim();
       var segBare = seg.trim();
 
-      if (segLower === "period" || segLower === "full stop" ||
-          segBare === "ختم" || segBare === "نقطہ" || segBare === "فل اسٹاپ" ||
-          segBare === "نقطة" || segBare === "نقطه"){
+      if (isStopToken(segLower, segBare)){
         out = insertFullStopOn(out);
-      } else if (segLower === "new paragraph" || segLower === "next paragraph" || segLower === "new line" ||
-                 segBare === "نیا پیراگراف" || segBare === "نئی پیراگراف" || segBare === "نئی لائن" || segBare === "نیا سطر" ||
-                 segBare === "فقرة جديدة" || segBare === "سطر جديد"){
+      } else if (isParaToken(segLower, segBare)){
         out = insertNewParagraphOn(out);
       } else {
         var piece = seg.replace(/\s+/g, " ").trim();
         if (!piece) continue;
-        if (curLang === 'ar') piece = applyAutoQuranErab(piece);
+        if (curLang === 'ur') piece = fixUrduSpelling(piece);
+        else if (curLang === 'ar') piece = applyAutoQuranErab(piece);
         else if (curLang === 'en') piece = applyEnglishCapitalization(out, piece);
         if (!out) out = piece;
         else if (/\n$/.test(out)) out += piece;
@@ -569,7 +579,8 @@
     if (cmdRes.consumedAll) return cmdRes.text;
 
     var clean = cmdRes.plain;
-    if (curLang === 'ar') clean = applyAutoQuranErab(clean);
+    if (curLang === 'ur') clean = fixUrduSpelling(clean);
+    else if (curLang === 'ar') clean = applyAutoQuranErab(clean);
     else if (curLang === 'en') clean = applyEnglishCapitalization(base, clean);
     if (!base) return clean;
     if (/\n$/.test(base)) return base + clean;
