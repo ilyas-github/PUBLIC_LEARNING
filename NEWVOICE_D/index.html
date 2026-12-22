@@ -38,21 +38,6 @@
   .langbtn.active{background:#0b6b35;border-color:var(--green-dark);color:#fff}
   .langbtn small{display:block;font-size:14px;font-weight:normal;font-family:Arial,sans-serif}
 
-  #punctBar{
-    display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;
-    background:#fffdf5;border:2px solid #c9c2a4;border-radius:14px;padding:10px 14px;
-  }
-  .punct-btn{
-    border:2px solid #8a825f;background:#f4efe0;color:#1f1f1f;border-radius:12px;
-    padding:6px 16px;font-family:inherit;font-size:21px;line-height:1.7;font-weight:bold;cursor:pointer;
-  }
-  .punct-btn:hover{background:#e7dfc6;}
-  .punct-btn:active{transform:translateY(2px);}
-  .voice-hint{
-    font-family:Arial,sans-serif;font-size:14px;color:#4a4638;
-    margin-right:auto;direction:ltr;text-align:left;
-  }
-
   #erabBar{
     display:none;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;
     background:#fffdf5;border:2px solid var(--gold);border-radius:14px;padding:10px 12px;direction:rtl;
@@ -77,11 +62,84 @@
   #quranSyncNote{width:100%;font-family:'Amiri','Noto Nastaliq Urdu',Arial,sans-serif;font-size:16px;color:#4a3400;margin-top:2px;}
 
   textarea{width:100%;min-height:340px;margin-top:14px;background:var(--paper);
-    border:3px solid #8a825f;border-radius:16px;padding:20px 22px;color:var(--ink);
+    border:3px solid #8a825f;border-radius:16px;padding:20px 22px 84px;color:var(--ink);
     font-family:inherit;font-size:38px;line-height:2.3;resize:vertical}
   textarea[lang="ar-SA"]{font-family:'Amiri','Traditional Arabic',serif;line-height:2.1;}
   textarea[lang="en-US"]{font-family:Arial,Helvetica,sans-serif;line-height:1.6;}
   textarea:focus{outline:4px solid var(--blue);outline-offset:2px}
+
+  /* Floating Punctuation Pill */
+  .float-punct{
+    position:fixed;
+    right:24px;
+    bottom:24px;
+    z-index:40;
+    direction:ltr;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:8px;
+    user-select:none;
+    touch-action:none;
+  }
+  .float-pill{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 10px;
+    border-radius:999px;
+    background:rgba(255,253,245,0.96);
+    border:2px solid var(--gold);
+    box-shadow:0 12px 28px rgba(17,17,17,0.18);
+    backdrop-filter:blur(8px);
+  }
+  .float-drag{
+    cursor:grab;
+    padding:6px 8px;
+    border-radius:999px;
+    background:#efe7cf;
+    color:#4a3400;
+    font-family:Arial,sans-serif;
+    font-size:13px;
+    font-weight:bold;
+    border:1px solid #c9b06b;
+  }
+  .float-drag:active{cursor:grabbing;}
+  .fp-btn{
+    min-width:42px;
+    height:40px;
+    padding:0 10px;
+    border-radius:999px;
+    border:1.5px solid #b5a87a;
+    background:#fff;
+    color:#111;
+    font-family:'Noto Nastaliq Urdu','Amiri',Arial,sans-serif;
+    font-size:19px;
+    font-weight:bold;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    line-height:1;
+  }
+  .fp-btn:hover{background:#fdf3d8;border-color:var(--gold);}
+  .fp-btn:active{transform:scale(0.94);}
+  .fp-btn.primary{background:var(--green);color:#fff;border-color:var(--green-dark);}
+  .fp-btn.primary:hover{background:var(--green-dark);}
+  .fp-btn.mini{min-width:34px;width:34px;padding:0;font-size:14px;background:#f4efe0;}
+  .float-punct.collapsed .fp-item{display:none;}
+  .float-drawer{
+    display:none;
+    flex-wrap:wrap;
+    gap:6px;
+    max-width:340px;
+    padding:8px 10px;
+    border-radius:18px;
+    background:rgba(255,253,245,0.97);
+    border:2px solid var(--gold);
+    box-shadow:0 10px 24px rgba(17,17,17,0.16);
+  }
+  .float-drawer.open{display:flex;}
 
   .fontrow{display:flex;align-items:center;gap:12px;margin-top:14px;background:#fff;
     border:2px solid #c9c2a4;border-radius:14px;padding:10px 16px;flex-wrap:wrap}
@@ -113,10 +171,9 @@
   #topRow .micbtn{flex:1;width:auto;font-size:26px;padding:12px 6px 16px;position:static}
   #topRow .btn{flex:1;font-size:26px;margin:0;border-radius:22px}
   #langRow{order:4}
-  #punctBar{order:5}
-  #erabBar{order:6}
-  #text{order:7;min-height:260px;height:46vh}
-  .meta{order:8} .fontrow{order:9} .row{order:10}
+  #erabBar{order:5}
+  #text{order:6;min-height:260px;height:46vh}
+  .meta{order:7} .fontrow{order:8} .row{order:9}
   h1{font-size:30px;line-height:1.7}
 
   /* Refined Dark Mode: Warm Midnight Slate, Ivory & Gold */
@@ -137,9 +194,8 @@
   body.hc .btn.darkred{background:#471925;color:#ffd4da;border-color:#d45b70}
   body.hc .langbtn{background:#1d2638;color:#e6decb;border:2px solid #53607a}
   body.hc .langbtn.active{background:#1b5e3c;color:#ffffff;border-color:#52d18c}
-  body.hc #punctBar,body.hc #erabBar,body.hc .fontrow{background:#182030;color:#f5efe0;border:2px solid #485570}
-  body.hc .punct-btn{background:#243047;color:#f5efe0;border:2px solid #6b7b9c}
-  body.hc .voice-hint,body.hc #erabBar .erab-label,body.hc #quranSyncNote{color:#e3d4ad}
+  body.hc #erabBar,body.hc .fontrow{background:#182030;color:#f5efe0;border:2px solid #485570}
+  body.hc #erabBar .erab-label,body.hc #quranSyncNote{color:#e3d4ad}
   body.hc .erab-btn{background:#262116;color:#f7d47c;border:2px solid #b88c2a}
   body.hc .erab-btn:hover{background:#362e1d}
   body.hc .erab-btn.clear-erab{background:#471925;color:#ffd4da;border-color:#c95367}
@@ -148,12 +204,18 @@
   body.hc textarea{background:#171f2e;color:#f7f2e4;border:2px solid #c99b38}
   body.hc textarea:focus{outline:3px solid #f0c45a}
   body.hc .en{color:#b8b09e}
+  body.hc .float-pill,body.hc .float-drawer{background:rgba(24,32,48,0.96);border-color:#c99b38}
+  body.hc .float-drag{background:#2a354d;color:#f7d47c;border-color:#c99b38}
+  body.hc .fp-btn{background:#1d2638;color:#f5efe0;border-color:#5d6e8f}
+  body.hc .fp-btn:hover{background:#2b3852}
+  body.hc .fp-btn.primary{background:#1e6f46;color:#fff;border-color:#52d18c}
+  body.hc .fp-btn.mini{background:#273247;color:#f7d47c}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <span class="ver">VERSION 8.12 (Madda Fixes + E'rab Fallback + New Line)</span>
+    <span class="ver">VERSION 8.13 (Floating Punctuation Pill · No Spoken Punctuation)</span>
     <h1>اردو بول کر لکھیں</h1>
     <p class="sub">بولیں — لکھا ہوا متن خود بخود آ جائے گا</p>
   </header>
@@ -175,13 +237,6 @@
     <button class="btn langbtn" data-lang="ar">العربية<small>Arabic</small></button>
   </div>
 
-  <div id="punctBar" aria-label="Full stop, new line, and new paragraph controls">
-    <button type="button" class="punct-btn" id="fullStopBtn">ختم / Full Stop (. / ۔)</button>
-    <button type="button" class="punct-btn" id="newLineBtn">↵ نئی لائن / New Line</button>
-    <button type="button" class="punct-btn" id="newParaBtn">¶ نیا پیراگراف / New Paragraph</button>
-    <span class="voice-hint" id="voiceCmdHint">Voice: say "period" / "new line" / "new paragraph"</span>
-  </div>
-
   <div id="erabBar" aria-label="Arabic E'rab diacritics toolbar">
     <button type="button" class="erab-toggle" id="autoErabToggle">✓ اعراب خود بخود / Auto E'rab: ON</button>
     <span class="erab-label">إعراب:</span>
@@ -198,6 +253,14 @@
     <div id="quranSyncNote">قرآنی اعراب ڈکشنری لوڈ ہو رہی ہے…</div>
   </div>
 
+  <textarea id="text" dir="rtl" lang="ur" placeholder="آپ کی بات یہاں لکھی جائے گی…"></textarea>
+  <p class="en" id="diag" style="text-align:left"></p>
+
+  <div class="meta">
+    <span id="count">الفاظ: 0</span>
+    <span id="saved"></span>
+  </div>
+
   <div class="fontrow">
     <span class="flabel">خط کا سائز</span>
     <button class="fbtn" id="smallerBtn">A−</button>
@@ -205,14 +268,6 @@
     <button class="fbtn" id="biggerBtn">A+</button>
     <span class="fval" id="fontVal">38</span>
     <select id="voiceSelect" class="voice-select" aria-label="Select read-aloud voice"></select>
-  </div>
-
-  <textarea id="text" dir="rtl" lang="ur" placeholder="آپ کی بات یہاں لکھی جائے گی…"></textarea>
-  <p class="en" id="diag" style="text-align:left"></p>
-
-  <div class="meta">
-    <span id="count">الفاظ: 0</span>
-    <span id="saved"></span>
   </div>
 
   <div class="row">
@@ -223,6 +278,30 @@
   </div>
   <div class="row">
     <button class="btn darkred" id="clearBtn">🗑️ نیا مضمون<small>Start new article</small></button>
+  </div>
+</div>
+
+<!-- Draggable Floating Punctuation Pill -->
+<div id="floatPunct" class="float-punct" aria-label="Floating punctuation panel">
+  <div id="floatDrawer" class="float-drawer">
+    <button type="button" class="fp-btn" data-insert="، " title="Urdu/Arabic Comma">،</button>
+    <button type="button" class="fp-btn" data-insert=", " title="English Comma">,</button>
+    <button type="button" class="fp-btn" data-insert="؟ " title="Urdu/Arabic Question">؟</button>
+    <button type="button" class="fp-btn" data-insert="? " title="Question">?</button>
+    <button type="button" class="fp-btn" data-insert="！ " title="Exclamation">！</button>
+    <button type="button" class="fp-btn" data-insert="؛ " title="Semicolon">؛</button>
+    <button type="button" class="fp-btn" data-insert=": " title="Colon">:</button>
+    <button type="button" class="fp-btn" data-wrap="«»" title="Quotes">«»</button>
+    <button type="button" class="fp-btn" data-wrap="()" title="Parentheses">()</button>
+    <button type="button" class="fp-btn" id="undoPunctBtn" title="Undo last punctuation">⌫</button>
+  </div>
+  <div class="float-pill">
+    <span class="float-drag" id="floatDrag" title="Drag to move panel">⋮⋮</span>
+    <button type="button" class="fp-btn primary fp-item" id="fpStopBtn" title="Full Stop">۔</button>
+    <button type="button" class="fp-btn fp-item" id="fpLineBtn" title="New Line">↵</button>
+    <button type="button" class="fp-btn fp-item" id="fpParaBtn" title="New Paragraph">¶</button>
+    <button type="button" class="fp-btn mini fp-item" id="fpMoreBtn" title="More marks">⋯</button>
+    <button type="button" class="fp-btn mini" id="fpCollapseBtn" title="Minimize / Expand">─</button>
   </div>
 </div>
 
@@ -241,8 +320,9 @@
   var erabBar = document.getElementById('erabBar');
   var quranSyncNote = document.getElementById('quranSyncNote');
   var autoErabToggle = document.getElementById('autoErabToggle');
-  var voiceCmdHint = document.getElementById('voiceCmdHint');
   var voiceSelect = document.getElementById('voiceSelect');
+  var floatPunct = document.getElementById('floatPunct');
+  var floatDrawer = document.getElementById('floatDrawer');
 
   function showWarn(msg){ warn.style.display = "block"; warn.textContent = msg; }
   function hideWarn(){ warn.style.display = "none"; }
@@ -310,7 +390,6 @@
     return out.replace(/([.۔!?؟]\s+)([a-z])/g, function(_, sep, c){ return sep + c.toUpperCase(); });
   }
 
-  // Restore dropped/broken Urdu Alif-Madda (آج، آمد، آپ، etc.)
   var URDU_MADDA_MAP = {
     "اپ": "آپ",
     "اج": "آج",
@@ -475,9 +554,9 @@
   }
 
   var LANGS = {
-    ur: { rec:"ur-PK", gtl:"ur", dir:"rtl", label:"اردو", stopChar:"۔", ph:"آپ کی بات یہاں لکھی جائے گی…", hint:'Say: "ختم" / "نقطہ" (۔)  |  "نئی لائن" (↵)  |  "نیا پیراگراف" (¶)' },
-    en: { rec:"en-US", gtl:"en", dir:"ltr", label:"English", stopChar:".", ph:"Your spoken words will appear here…", hint:'Say: "period" / "full stop" (.)  |  "new line" (↵)  |  "new paragraph" (¶)' },
-    ar: { rec:"ar-SA", gtl:"ar", dir:"rtl", label:"العربية", stopChar:".", ph:"تحدث بالعربية أو بالقرآن ليُضاف الإعراب تلقائياً…", hint:'قل: "نقطة" (.)  |  "سطر جديد" (↵)  |  "فقرة جديدة" (¶)' }
+    ur: { rec:"ur-PK", gtl:"ur", dir:"rtl", label:"اردو", stopChar:"۔", ph:"آپ کی بات یہاں لکھی جائے گی…" },
+    en: { rec:"en-US", gtl:"en", dir:"ltr", label:"English", stopChar:".", ph:"Your spoken words will appear here…" },
+    ar: { rec:"ar-SA", gtl:"ar", dir:"rtl", label:"العربية", stopChar:".", ph:"تحدث بالعربية أو بالقرآن ليُضاف الإعراب تلقائياً…" }
   };
   var curLang = lsGet("ud_lang", "ur");
   function L(){ return LANGS[curLang] || LANGS.ur; }
@@ -519,8 +598,8 @@
   function applyLang(){
     var l = L();
     ta.dir = l.dir; ta.lang = l.rec; ta.placeholder = l.ph;
-    voiceCmdHint.textContent = l.hint;
     erabBar.classList.toggle('show', curLang === 'ar');
+    document.getElementById('fpStopBtn').textContent = (curLang === 'en') ? '.' : '۔';
     var bs = document.querySelectorAll('.langbtn');
     for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('active', bs[i].getAttribute('data-lang') === curLang);
     populateVoices();
@@ -539,111 +618,126 @@
   }
   applyLang();
 
-  // Punctuation Helpers & Voice Command Parser
-  function insertFullStopOn(base){
-    var mark = L().stopChar;
-    if (!base || !base.trim()) return base;
-    var trimmed = base.replace(/[ \t]+$/, "");
-    if (!/[.۔!?؟]$/.test(trimmed)) return trimmed + mark + " ";
-    if (!/[ \n]$/.test(base)) return base + " ";
-    return base;
+  // Floating Punctuation Insertion (Undo-capable, no voice commands)
+  var punctUndoStack = [];
+  function pushUndo(){
+    punctUndoStack.push({ value: ta.value, start: ta.selectionStart, end: ta.selectionEnd });
+    if (punctUndoStack.length > 20) punctUndoStack.shift();
   }
-  function insertNewLineOn(base){
-    if (!base) return "";
-    var noSpaces = base.replace(/[ \t]+$/, "");
-    return /\n$/.test(noSpaces) ? noSpaces : noSpaces + "\n";
-  }
-  function insertNewParagraphOn(base){
-    if (!base || /\n\n$/.test(base)) return base;
-    var noSpaces = base.replace(/[ \t]+$/, "");
-    return /\n$/.test(noSpaces) ? noSpaces + "\n" : noSpaces + "\n\n";
-  }
-
-  function insertFullStop(){
-    ta.value = insertFullStopOn(ta.value);
-    finalText = ta.value; autosave(); beep(740, 70);
-  }
-  function insertNewLine(){
-    ta.value = insertNewLineOn(ta.value);
-    finalText = ta.value; autosave(); beep(620, 70);
-  }
-  function insertNewParagraph(){
-    ta.value = insertNewParagraphOn(ta.value);
-    finalText = ta.value; autosave(); beep(660, 80);
-  }
-  document.getElementById('fullStopBtn').addEventListener('click', function(){ insertFullStop(); ta.focus(); });
-  document.getElementById('newLineBtn').addEventListener('click', function(){ insertNewLine(); ta.focus(); });
-  document.getElementById('newParaBtn').addEventListener('click', function(){ insertNewParagraph(); ta.focus(); });
-
-  function isStopToken(lower, bare){
-    return lower === "period" || lower === "full stop" || lower === "fullstop" || lower === "dot" || lower === "stop" ||
-      bare === "ختم" || bare === "نقطہ" || bare === "فل اسٹاپ" || bare === "فل سٹاپ" || bare === "اسٹاپ" ||
-      bare === "نقطة" || bare === "نقطه";
-  }
-  function isLineToken(lower, bare){
-    return lower === "new line" || lower === "next line" ||
-      bare === "نئی لائن" || bare === "نئی سطر" || bare === "نیا سطر" || bare === "سطر جديد";
-  }
-  function isParaToken(lower, bare){
-    return lower === "new paragraph" || lower === "next paragraph" || lower === "paragraph" ||
-      bare === "نیا پیراگراف" || bare === "نئی پیراگراف" || bare === "نیا فقرہ" || bare === "فقرة جديدة";
-  }
-
-  function applyCommandTokensToText(baseText, rawChunk, allowSideEffects){
-    var cleaned = stripDiacritics(rawChunk || "").replace(/\s+/g, " ").trim();
-    if (!cleaned) return { text: baseText, consumedAll: true };
-
-    var lower = cleaned.toLowerCase().replace(/[.،۔!?؟]+$/g, "").trim();
-    var bareAr = cleaned.replace(/[.،۔!?؟]+$/g, "").trim();
-
-    if (isStopToken(lower, bareAr)){
-      var afterStop = insertFullStopOn(baseText);
-      if (allowSideEffects && afterStop !== baseText) beep(740, 70);
-      return { text: afterStop, consumedAll: true };
-    }
-    if (isLineToken(lower, bareAr)){
-      var afterLine = insertNewLineOn(baseText);
-      if (allowSideEffects && afterLine !== baseText) beep(620, 70);
-      return { text: afterLine, consumedAll: true };
-    }
-    if (isParaToken(lower, bareAr)){
-      var afterPara = insertNewParagraphOn(baseText);
-      if (allowSideEffects && afterPara !== baseText) beep(660, 80);
-      return { text: afterPara, consumedAll: true };
-    }
-
-    var tokenPattern = /(new paragraph|next paragraph|paragraph|new line|next line|full stop|fullstop|period|stop|نیا پیراگراف|نئی پیراگراف|نیا فقرہ|نئی لائن|نئی سطر|نیا سطر|ختم|نقطہ|فل اسٹاپ|فل سٹاپ|اسٹاپ|فقرة جديدة|سطر جديد|نقطة|نقطه)/gi;
-    var parts = cleaned.split(tokenPattern);
-    if (parts.length === 1){
-      return { text: null, consumedAll: false, plain: cleaned };
-    }
-
-    var out = baseText;
-    for (var p = 0; p < parts.length; p++){
-      var seg = parts[p];
-      if (!seg) continue;
-      var segLower = seg.toLowerCase().trim();
-      var segBare = seg.trim();
-
-      if (isStopToken(segLower, segBare)){
-        out = insertFullStopOn(out);
-      } else if (isLineToken(segLower, segBare)){
-        out = insertNewLineOn(out);
-      } else if (isParaToken(segLower, segBare)){
-        out = insertNewParagraphOn(out);
+  function insertAtCursor(str, freq){
+    pushUndo();
+    var start = (typeof ta.selectionStart === "number") ? ta.selectionStart : ta.value.length;
+    var end = (typeof ta.selectionEnd === "number") ? ta.selectionEnd : ta.value.length;
+    var val = ta.value;
+    if (str === "۔" || str === "."){
+      var before = val.slice(0, start).replace(/[ \t]+$/, "");
+      if (before && !/[.۔!?؟]$/.test(before)){
+        val = before + str + " " + val.slice(end);
+        ta.value = val;
+        ta.selectionStart = ta.selectionEnd = before.length + 2;
       } else {
-        var piece = seg.replace(/\s+/g, " ").trim();
-        if (!piece) continue;
-        if (curLang === 'ur') piece = fixUrduSpelling(piece);
-        else if (curLang === 'ar') piece = applyAutoQuranErab(piece);
-        else if (curLang === 'en') piece = applyEnglishCapitalization(out, piece);
-        if (!out) out = piece;
-        else if (/\n$/.test(out)) out += piece;
-        else out += (/\s$/.test(out) ? "" : " ") + piece;
+        ta.value = val.slice(0, start) + str + " " + val.slice(end);
+        ta.selectionStart = ta.selectionEnd = start + 2;
       }
+    } else {
+      ta.value = val.slice(0, start) + str + val.slice(end);
+      ta.selectionStart = ta.selectionEnd = start + str.length;
     }
-    return { text: out, consumedAll: true };
+    finalText = ta.value;
+    autosave();
+    beep(freq || 720, 65);
   }
+  function wrapSelection(pair, freq){
+    pushUndo();
+    var start = (typeof ta.selectionStart === "number") ? ta.selectionStart : ta.value.length;
+    var end = (typeof ta.selectionEnd === "number") ? ta.selectionEnd : ta.value.length;
+    var val = ta.value;
+    var selected = val.slice(start, end);
+    var open = pair.charAt(0), close = pair.charAt(1);
+    ta.value = val.slice(0, start) + open + selected + close + val.slice(end);
+    ta.selectionStart = start + 1;
+    ta.selectionEnd = end + 1;
+    finalText = ta.value;
+    autosave();
+    beep(freq || 700, 65);
+  }
+
+  document.getElementById('fpStopBtn').addEventListener('click', function(){
+    insertAtCursor(curLang === 'en' ? '.' : '۔', 740);
+  });
+  document.getElementById('fpLineBtn').addEventListener('click', function(){
+    insertAtCursor('\n', 620);
+  });
+  document.getElementById('fpParaBtn').addEventListener('click', function(){
+    insertAtCursor('\n\n', 660);
+  });
+  document.getElementById('undoPunctBtn').addEventListener('click', function(){
+    var prev = punctUndoStack.pop();
+    if (!prev) return;
+    ta.value = prev.value;
+    ta.selectionStart = prev.start;
+    ta.selectionEnd = prev.end;
+    finalText = ta.value;
+    autosave();
+    beep(480, 65);
+  });
+  var drawerBtns = floatDrawer.querySelectorAll('.fp-btn[data-insert], .fp-btn[data-wrap]');
+  for (var d = 0; d < drawerBtns.length; d++){
+    drawerBtns[d].addEventListener('click', function(){
+      var ins = this.getAttribute('data-insert');
+      var wrp = this.getAttribute('data-wrap');
+      if (ins !== null) insertAtCursor(ins, 710);
+      else if (wrp) wrapSelection(wrp, 710);
+    });
+  }
+  document.getElementById('fpMoreBtn').addEventListener('click', function(){
+    floatDrawer.classList.toggle('open');
+  });
+  document.getElementById('fpCollapseBtn').addEventListener('click', function(){
+    var collapsed = floatPunct.classList.toggle('collapsed');
+    if (collapsed) floatDrawer.classList.remove('open');
+    this.textContent = collapsed ? '+' : '─';
+  });
+
+  // Draggable Floating Panel (persisted)
+  (function initDrag(){
+    var savedPos = null;
+    try{ savedPos = JSON.parse(lsGet("ud_fp_pos", "null")); }catch(e){}
+    if (savedPos && typeof savedPos.left === "number" && typeof savedPos.top === "number"){
+      floatPunct.style.left = savedPos.left + "px";
+      floatPunct.style.top = savedPos.top + "px";
+      floatPunct.style.right = "auto";
+      floatPunct.style.bottom = "auto";
+    }
+    var dragHandle = document.getElementById('floatDrag');
+    var dragging = false, offsetX = 0, offsetY = 0;
+    dragHandle.addEventListener('pointerdown', function(e){
+      var rect = floatPunct.getBoundingClientRect();
+      dragging = true;
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+      dragHandle.setPointerCapture(e.pointerId);
+    });
+    dragHandle.addEventListener('pointermove', function(e){
+      if (!dragging) return;
+      var maxX = Math.max(8, window.innerWidth - floatPunct.offsetWidth - 8);
+      var maxY = Math.max(8, window.innerHeight - floatPunct.offsetHeight - 8);
+      var left = Math.max(8, Math.min(maxX, e.clientX - offsetX));
+      var top = Math.max(8, Math.min(maxY, e.clientY - offsetY));
+      floatPunct.style.left = left + "px";
+      floatPunct.style.top = top + "px";
+      floatPunct.style.right = "auto";
+      floatPunct.style.bottom = "auto";
+    });
+    function endDrag(){
+      if (!dragging) return;
+      dragging = false;
+      var rect = floatPunct.getBoundingClientRect();
+      lsSet("ud_fp_pos", JSON.stringify({ left: Math.round(rect.left), top: Math.round(rect.top) }));
+    }
+    dragHandle.addEventListener('pointerup', endDrag);
+    dragHandle.addEventListener('pointercancel', endDrag);
+  })();
 
   var erabBtns = document.querySelectorAll('.erab-btn[data-mark]');
   for (var j = 0; j < erabBtns.length; j++){
@@ -662,14 +756,13 @@
     beep(520, 100);
   });
 
+  // Pure Speech-to-Text (no spoken punctuation commands)
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null, wantListening = false, finalText = ta.value || "";
 
   function appendSpoken(base, addition){
-    var cmdRes = applyCommandTokensToText(base, addition, true);
-    if (cmdRes.consumedAll) return cmdRes.text;
-
-    var clean = cmdRes.plain;
+    var clean = stripDiacritics(addition || "").replace(/\s+/g, " ").trim();
+    if (!clean) return base;
     if (curLang === 'ur') clean = fixUrduSpelling(clean);
     else if (curLang === 'ar') clean = applyAutoQuranErab(clean);
     else if (curLang === 'en') clean = applyEnglishCapitalization(base, clean);
@@ -693,13 +786,7 @@
         }
       }
       if (interim){
-        var liveCmd = applyCommandTokensToText(finalText, interim, false);
-        if (liveCmd.consumedAll){
-          ta.value = curLang === 'en' ? capitalizeExistingEnglishSentences(liveCmd.text) : liveCmd.text;
-          autosave();
-          return;
-        }
-        interim = liveCmd.plain;
+        interim = stripDiacritics(interim);
         if (curLang === 'ur') interim = fixUrduSpelling(interim);
         else if (curLang === 'ar' && autoErabEnabled) interim = applyAutoQuranErab(interim);
         else if (curLang === 'en') interim = applyEnglishCapitalization(finalText, interim);
@@ -830,7 +917,6 @@
     }
   });
 
-  // Downloads Export (.txt and Word-compatible .doc)
   function downloadBlob(blob, filename){
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
