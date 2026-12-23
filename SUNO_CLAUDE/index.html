@@ -161,6 +161,15 @@
   body.yb button,body.yb .btn.gold,body.yb .btn.grey,body.yb .btn.darkred,body.yb .micbtn{background:#000;color:#ff0;border:3px solid #ff0;box-shadow:none}
   body.yb .langbtn.active,body.yb .micbtn.listening{background:#ff0;color:#000}
   body.yb textarea{border:4px solid #ff0}
+
+  #dot,#dock button{font-family:'Noto Nastaliq Urdu',Arial,sans-serif;font-weight:bold;cursor:pointer;background:#123a8f;color:#fff;border:3px solid #fff}
+  #dot{position:fixed;z-index:20;width:84px;height:84px;border-radius:50%;font-size:20px;line-height:1.6;touch-action:none;box-shadow:0 3px 10px #0008}
+  #dock{position:fixed;z-index:19;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(340px,96vw);max-height:80vh;overflow:auto;padding:8px;background:#fff;border:3px solid #123a8f;border-radius:16px}
+  #dock[hidden]{display:none}
+  #dock button{font-size:34px;line-height:1.6;min-height:64px;border-radius:12px}
+  #dock button.wide{font-size:18px;grid-column:span 2}
+  body.yb #dot,body.yb #dock button{background:#000;color:#ff0;border-color:#ff0}
+  body.yb #dock{background:#000;border-color:#ff0}
 </style>
 </head>
 <body>
@@ -189,14 +198,9 @@
 
   <div id="undoRow"><button type="button" class="btn grey" id="undoBtn">↩️ واپس<small>Undo last</small></button></div>
 
-  <div id="punctBar" aria-label="Full stop and new paragraph controls">
-    <button type="button" class="punct-btn" id="fullStopBtn">ختم / Full Stop (. / ۔)</button>
-    <button type="button" class="punct-btn" id="newParaBtn">¶ نیا پیراگراف / New Paragraph</button>
-    <span class="voice-hint" id="voiceCmdHint">Voice: say "period" / "new paragraph"</span>
-  </div>
-
   <div id="erabBar" aria-label="Arabic E'rab diacritics toolbar">
     <button type="button" class="erab-toggle" id="autoErabToggle">✓ اعراب خود بخود / Auto E'rab: ON</button>
+    <button type="button" class="erab-btn" id="applyErabBtn">✨ سارے متن پر اعراب لگائیں</button>
     <span class="erab-label">إعراب:</span>
     <button type="button" class="erab-btn" data-mark="&#x064E;" title="Fatha (زبر)">ـَ</button>
     <button type="button" class="erab-btn" data-mark="&#x064F;" title="Damma (پیش)">ـُ</button>
@@ -239,6 +243,9 @@
     <button class="btn darkred" id="clearBtn">🗑️ نیا مضمون<small>Start new article</small></button>
   </div>
 </div>
+
+<button type="button" id="dot" aria-label="Punctuation marks" aria-expanded="false">۔ ،<br>؟ !</button>
+<div id="dock" hidden></div>
 
 <script>
 (function(){
@@ -360,7 +367,7 @@
   }
   function loadQuranCorpus(){
     try{
-      var raw = sessionStorage.getItem("quran_uthmani_v1");
+      var raw = sessionStorage.getItem("quran_simple_v1");
       if (raw){ var cached = JSON.parse(raw); if (Array.isArray(cached) && cached.length > 6000){ buildIndex(cached); return; } }
     }catch(e){}
     function buildIndex(ayahs){
@@ -372,38 +379,49 @@
       quranReady = quranVerses.length > 0;
       if (quranReady) quranSyncNote.textContent = "✓ قرآنی اعراب تیار ہے — آیت یا قرآنی فقرہ بولنے پر اعراب خود بخود لگ جائیں گے";
     }
-    fetch("https://api.alquran.cloud/v1/quran/quran-uthmani")
+    fetch("https://api.alquran.cloud/v1/quran/quran-simple")
       .then(function(r){ return r.json(); })
       .then(function(data){
         if (data && data.data && Array.isArray(data.data.surahs)){
           var flat = [];
           data.data.surahs.forEach(function(s){ (s.ayahs || []).forEach(function(ay){ flat.push({ text: ay.text }); }); });
-          try{ sessionStorage.setItem("quran_uthmani_v1", JSON.stringify(flat)); }catch(e){}
+          try{ sessionStorage.setItem("quran_simple_v1", JSON.stringify(flat)); }catch(e){}
           buildIndex(flat);
         }
       }).catch(function(){ quranSyncNote.textContent = "قرآنی ڈکشنری تک رسائی نہیں ہو سکی؛ دستی اعراب بٹن استعمال کریں"; });
   }
   loadQuranCorpus();
 
-  function applyAutoQuranErab(spokenChunk){
-    if (!autoErabEnabled || !quranReady || !spokenChunk) return spokenChunk;
-    var normChunk = normalizeArabicForMatch(spokenChunk);
-    var chunkWords = normChunk.split(/\s+/).filter(Boolean);
-    if (!chunkWords.length) return spokenChunk;
-    for (var i = 0; i < quranVerses.length; i++){
-      if (quranVerses[i].normText === normChunk) return quranVerses[i].full;
+  function erabKey(w){ return stripDiacritics(w).replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي"); }
+  var erabIndex = null;
+  function buildErabIndex(){
+    var at = Object.create(null), count = Object.create(null), best = Object.create(null);
+    var verses = quranVerses.map(function(v){ return { words:v.words, keys:v.words.map(erabKey) }; });
+    verses.forEach(function(v){ v.keys.forEach(function(k,i){
+      (at[k] = at[k] || []).push([v,i]);
+      var f = v.words[i], n = count[f] = (count[f] || 0) + 1;
+      if (!best[k] || n > count[best[k]]) best[k] = f;
+    }); });
+    erabIndex = { at:at, best:best };
+  }
+  function applyAutoQuranErab(text, force){
+    if ((!autoErabEnabled && !force) || !quranReady || !text) return text;
+    if (!erabIndex) buildErabIndex();
+    var parts = text.split(/(\s+|[.،؟!؛:"()«»…۔\-]+)/), keys = parts.map(erabKey);
+    for (var i = 0; i < parts.length; i += 2){
+      var list = erabIndex.at[keys[i]];
+      if (!list) continue;
+      var len = 0, hit = null;
+      list.forEach(function(o){
+        var n = 0;
+        while (i+2*n < parts.length && o[0].keys[o[1]+n] === keys[i+2*n] && (n === 0 || /^\s+$/.test(parts[i+2*n-1]))) n++;
+        if (n > len){ len = n; hit = o; }
+      });
+      if (len < 2){ parts[i] = erabIndex.best[keys[i]]; continue; }
+      for (var k = 0; k < len; k++) parts[i+2*k] = hit[0].words[hit[1]+k];
+      i += 2*(len-1);
     }
-    if (chunkWords.length < 3) return spokenChunk;
-    for (var j = 0; j < quranVerses.length; j++){
-      var v = quranVerses[j];
-      var at = (" " + v.normText + " ").indexOf(" " + normChunk + " ");
-      if (at >= 0){
-        var start = (" " + v.normText).slice(0, at).split(" ").filter(Boolean).length;
-        quranSyncNote.textContent = "✓ قرآنی اعراب خود بخود لگ گیا";
-        return v.words.slice(start, start + chunkWords.length).join(" ");
-      }
-    }
-    return spokenChunk;
+    return parts.join("");
   }
 
   var LANGS = {
@@ -451,7 +469,6 @@
   function applyLang(){
     var l = L();
     ta.dir = l.dir; ta.lang = l.rec; ta.placeholder = l.ph;
-    voiceCmdHint.textContent = l.hint;
     erabBar.classList.toggle('show', curLang === 'ar');
     var bs = document.querySelectorAll('.langbtn');
     for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('active', bs[i].getAttribute('data-lang') === curLang);
@@ -471,92 +488,72 @@
   }
   applyLang();
 
-  // Punctuation Helpers & Broadened Voice Command Parser
-  function insertFullStopOn(base){
-    var mark = L().stopChar;
-    if (!base || !base.trim()) return base;
-    var trimmed = base.replace(/[ \t]+$/, "");
-    if (!/[.۔!?؟]$/.test(trimmed)) return trimmed + mark + " ";
-    if (!/[ \n]$/.test(base)) return base + " ";
-    return base;
-  }
-  function insertNewParagraphOn(base){
-    if (!base || /\n\n$/.test(base)) return base;
-    var noSpaces = base.replace(/[ \t]+$/, "");
-    return /\n$/.test(noSpaces) ? noSpaces + "\n" : noSpaces + "\n\n";
-  }
-
-  function insertFullStop(){ snap(ta.value);
-    ta.value = insertFullStopOn(ta.value);
-    finalText = ta.value; autosave(); beep(740, 70);
-  }
-  function insertNewParagraph(){ snap(ta.value);
-    ta.value = insertNewParagraphOn(ta.value);
-    finalText = ta.value; autosave(); beep(660, 80);
-  }
-  document.getElementById('fullStopBtn').addEventListener('click', function(){ insertFullStop(); ta.focus(); });
-  document.getElementById('newParaBtn').addEventListener('click', function(){ insertNewParagraph(); ta.focus(); });
-
-  function isStopToken(lower, bare){
-    return lower === "period" || lower === "full stop" || lower === "fullstop" || lower === "dot" || lower === "stop" ||
-      bare === "ختم" || bare === "نقطہ" || bare === "فل اسٹاپ" || bare === "فل سٹاپ" || bare === "اسٹاپ" ||
-      bare === "نقطة" || bare === "نقطه";
-  }
-  function isParaToken(lower, bare){
-    return lower === "new paragraph" || lower === "next paragraph" || lower === "paragraph" ||
-      lower === "new line" || lower === "next line" ||
-      bare === "نیا پیراگراف" || bare === "نئی پیراگراف" || bare === "نیا فقرہ" || bare === "نئی لائن" ||
-      bare === "نئی سطر" || bare === "نیا سطر" || bare === "فقرة جديدة" || bare === "سطر جديد";
-  }
-
-  function applyCommandTokensToText(baseText, rawChunk, allowSideEffects){
-    var cleaned = stripDiacritics(rawChunk || "").replace(/\s+/g, " ").trim();
-    if (!cleaned) return { text: baseText, consumedAll: true };
-
-    var lower = cleaned.toLowerCase().replace(/[.،۔!?؟]+$/g, "").trim();
-    var bareAr = cleaned.replace(/[.،۔!?؟]+$/g, "").trim();
-
-    if (isStopToken(lower, bareAr)){
-      var afterStop = insertFullStopOn(baseText);
-      if (allowSideEffects && afterStop !== baseText) beep(740, 70);
-      return { text: afterStop, consumedAll: true };
+  var dot = document.getElementById('dot'), dock = document.getElementById('dock');
+  function edit(value, pos){ ta.value = finalText = value; ta.focus(); ta.selectionStart = ta.selectionEnd = pos; autosave(); beep(800,60); }
+  function punct(kind){
+    var v = wantListening ? finalText : ta.value;
+    var a = wantListening ? v.length : ta.selectionStart, b = wantListening ? v.length : ta.selectionEnd;
+    if (kind === 'madda'){
+      var p = a; while (p > 0 && /\s/.test(v[p-1])) p--;
+      var q = p - 1; while (q >= 0 && !/\s/.test(v[q]) && v[q] !== 'ا') q--;
+      if (v[q] !== 'ا') q = v[a] === 'ا' ? a : -1;
+      if (q < 0){ status.textContent = "پہلے «ا» والے لفظ کے بعد ٹیپ کریں"; beep(220,250); return; }
+      snap(v); edit(v.slice(0,q) + 'آ' + v.slice(q+1), a); return;
     }
-    if (isParaToken(lower, bareAr)){
-      var afterPara = insertNewParagraphOn(baseText);
-      if (allowSideEffects && afterPara !== baseText) beep(660, 80);
-      return { text: afterPara, consumedAll: true };
-    }
-
-    var tokenPattern = /(new paragraph|next paragraph|new line|next line|full stop|fullstop|نیا پیراگراف|نئی پیراگراف|نیا فقرہ|نئی لائن|نئی سطر|نیا سطر|فل اسٹاپ|فل سٹاپ|فقرة جديدة|سطر جديد)/gi;
-    var parts = cleaned.split(tokenPattern);
-    if (parts.length === 1){
-      return { text: null, consumedAll: false, plain: cleaned };
-    }
-
-    var out = baseText;
-    for (var p = 0; p < parts.length; p++){
-      var seg = parts[p];
-      if (!seg) continue;
-      var segLower = seg.toLowerCase().trim();
-      var segBare = seg.trim();
-
-      if (isStopToken(segLower, segBare)){
-        out = insertFullStopOn(out);
-      } else if (isParaToken(segLower, segBare)){
-        out = insertNewParagraphOn(out);
-      } else {
-        var piece = seg.replace(/\s+/g, " ").trim();
-        if (!piece) continue;
-        if (curLang === 'ur') piece = fixUrduSpelling(piece);
-        else if (curLang === 'ar') piece = applyAutoQuranErab(piece);
-        else if (curLang === 'en') piece = applyEnglishCapitalization(out, piece);
-        if (!out) out = piece;
-        else if (/\n$/.test(out)) out += piece;
-        else out += (/\s$/.test(out) ? "" : " ") + piece;
-      }
-    }
-    return { text: out, consumedAll: true };
+    snap(v);
+    if (kind === 'del'){ var from = a === b ? Math.max(0,a-1) : a; edit(v.slice(0,from) + v.slice(b), from); return; }
+    var head = v.slice(0,a), tail = v.slice(b), add = kind;
+    if (kind === 'para') add = '\n\n'; else if (kind === 'line') add = '\n';
+    else if ('“(« '.indexOf(kind) < 0){ head = head.replace(/[ \t]+$/,''); if (kind !== '-') add += ' '; }
+    if (/\s$/.test(add)) tail = tail.replace(/^[ \t]+/,'');
+    edit(head + add + tail, head.length + add.length);
   }
+  function fillDock(){
+    var en = curLang === 'en';
+    var marks = (en ? ['.', ',', '?', ';'] : ['۔', '،', '؟', '؛']).concat(['!', ':', '-', '…', '“', '”', '(', ')']);
+    if (curLang === 'ar') marks[0] = '.';
+    var items = marks.map(function(m){ return [m,m]; }).concat([['␣ Space',' '],['⌫ Delete','del'],['↵ Line','line'],['¶ Para','para']]);
+    if (!en) items.push(['آ Madda','madda']);
+    items.push(['✕ Close','close']);
+    dock.innerHTML = '';
+    items.forEach(function(it){
+      var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = it[0];
+      if (it[0].length > 1) btn.className = 'wide';
+      btn.onclick = function(){ if (it[1] === 'close') openDock(false); else punct(it[1]); };
+      dock.appendChild(btn);
+    });
+  }
+  function place(x, y){
+    dot.style.left = Math.max(4, Math.min(x, innerWidth - dot.offsetWidth - 4)) + 'px';
+    dot.style.top = Math.max(4, Math.min(y, innerHeight - dot.offsetHeight - 4)) + 'px';
+    if (dock.hidden) return;
+    var r = dot.getBoundingClientRect(), h = dock.offsetHeight;
+    dock.style.left = Math.max(4, Math.min(r.left, innerWidth - dock.offsetWidth - 4)) + 'px';
+    var top = r.bottom + 8 + h <= innerHeight ? r.bottom + 8 : r.top - 8 - h;
+    dock.style.top = Math.max(4, top) + 'px';
+  }
+  function openDock(on){ if (on) fillDock(); dock.hidden = !on; dot.setAttribute('aria-expanded', on); place(dot.offsetLeft, dot.offsetTop); }
+  var drag = null, moved = false;
+  dot.addEventListener('pointerdown', function(e){ drag = [e.clientX, e.clientY, dot.offsetLeft, dot.offsetTop]; moved = false; dot.setPointerCapture(e.pointerId); });
+  dot.addEventListener('pointermove', function(e){
+    if (!drag) return;
+    var dx = e.clientX - drag[0], dy = e.clientY - drag[1];
+    if (Math.abs(dx) + Math.abs(dy) > 10) moved = true;
+    if (moved) place(drag[2] + dx, drag[3] + dy);
+  });
+  function drop(){ if (drag && moved) lsSet('ud_dot', dot.offsetLeft + ',' + dot.offsetTop); drag = null; }
+  dot.addEventListener('pointerup', drop); dot.addEventListener('pointercancel', drop);
+  dot.addEventListener('click', function(){ if (!moved) openDock(dock.hidden); moved = false; });
+  var saved = lsGet('ud_dot','').split(',');
+  if (saved.length === 2) place(+saved[0], +saved[1]); else place(12, innerHeight - 110);
+  addEventListener('resize', function(){ place(dot.offsetLeft, dot.offsetTop); });
+  var langBtns = document.querySelectorAll('.langbtn');
+  for (var n = 0; n < langBtns.length; n++) langBtns[n].addEventListener('click', function(){ if (!dock.hidden) openDock(true); });
+  document.getElementById('applyErabBtn').addEventListener('click', function(){
+    if (wantListening) toggleMic();
+    if (!quranReady){ status.textContent = "اعراب ڈکشنری ابھی تیار نہیں"; beep(220,250); return; }
+    snap(ta.value); edit(applyAutoQuranErab(ta.value, true), 0);
+  });
 
   var erabBtns = document.querySelectorAll('.erab-btn[data-mark]');
   for (var j = 0; j < erabBtns.length; j++){
@@ -579,10 +576,8 @@
   var rec = null, wantListening = false, finalText = ta.value || "";
 
   function appendSpoken(base, addition){
-    var cmdRes = applyCommandTokensToText(base, addition, true);
-    if (cmdRes.consumedAll) return cmdRes.text;
-
-    var clean = cmdRes.plain;
+    var clean = (addition || "").trim();
+    if (!clean) return base;
     if (curLang === 'ur') clean = fixUrduSpelling(clean);
     else if (curLang === 'ar') clean = applyAutoQuranErab(clean);
     else if (curLang === 'en') clean = applyEnglishCapitalization(base, clean);
@@ -606,13 +601,7 @@
         }
       }
       if (interim){
-        var liveCmd = applyCommandTokensToText(finalText, interim, false);
-        if (liveCmd.consumedAll){
-          ta.value = curLang === 'en' ? capitalizeExistingEnglishSentences(liveCmd.text) : liveCmd.text;
-          autosave();
-          return;
-        }
-        interim = liveCmd.plain;
+        interim = interim.trim();
         if (curLang === 'ar' && autoErabEnabled && quranReady) interim = applyAutoQuranErab(interim);
         else if (curLang === 'en') interim = applyEnglishCapitalization(finalText, interim);
       }
