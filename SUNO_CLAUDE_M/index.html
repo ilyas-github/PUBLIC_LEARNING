@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Bol Kar Likhein</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f7;--card:#fff;--ink:#14232b;--muted:#4d5f69;--line:#c9d5da;--brand:#0c6167;--on:#fff;--stop:#b3261e}
+body.hc{--bg:#0f171b;--card:#1a262c;--ink:#f2f7f8;--muted:#b4c5cc;--line:#3a4b53;--brand:#5fd0c5;--on:#06201e;--stop:#ff8a80}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Noto Nastaliq Urdu",sans-serif}
+.app{max-width:640px;height:100%;height:100dvh;margin:auto;display:flex;flex-direction:column;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px;margin:0}
+button,select{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;min-height:48px;padding:6px 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #e58a00;outline-offset:2px}
+#langRow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.langbtn.active{background:var(--brand);border-color:var(--brand);color:var(--on)}
+#warn{display:none;border:2px solid var(--stop);color:var(--stop);background:var(--card);border-radius:12px;padding:8px 12px}
+#status{text-align:center;color:var(--muted);line-height:2}
+#status.on{color:var(--stop);font-weight:700}
+textarea{flex:1;min-height:120px;width:100%;resize:none;padding:14px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font-family:"Noto Nastaliq Urdu",serif;line-height:2.2}
+textarea[lang="ar-SA"]{font-family:Amiri,serif;line-height:2}
+textarea[lang="en-US"]{font-family:system-ui,sans-serif;line-height:1.6}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:15px}
+#erabBar{display:none;gap:6px;overflow-x:auto;flex:none;align-items:center}
+#erabBar.show{display:flex}
+#erabBar>*{flex:none;white-space:nowrap}
+.erab-btn{font-size:24px;min-width:48px}
+#erabBar #quranSyncNote{font-size:14px;color:var(--muted)}
+#autoErabToggle.off{opacity:.6}
+nav{display:grid;grid-template-columns:1fr 1fr 2fr 1fr;gap:8px}
+nav button{min-height:64px;font-size:15px;padding:4px}
+#micBtn{background:var(--brand);border-color:var(--brand);color:var(--on);font-size:21px}
+#micBtn.listening{background:var(--stop);border-color:var(--stop)}
+#sheet{position:fixed;inset:auto 0 0;z-index:30;max-width:640px;max-height:85dvh;overflow:auto;margin:auto;background:var(--bg);border:1.5px solid var(--line);border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0006;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sheet[hidden]{display:none}
+.full{grid-column:1/-1}
+.size{display:flex;gap:8px;align-items:center}
+.size input{flex:1;min-width:0;accent-color:var(--brand)}
+#clearBtn{color:var(--stop);border-color:var(--stop)}
+#voiceSelect{width:100%;min-width:0}
+#dot,#dock button{background:var(--brand);color:var(--on);border:2px solid var(--card)}
+#dot{position:fixed;z-index:20;width:64px;height:64px;min-height:0;padding:0;border-radius:50%;font-size:15px;line-height:1.5;touch-action:none;box-shadow:0 3px 10px #0006}
+#dock{position:fixed;z-index:19;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(330px,96vw);max-height:70dvh;overflow:auto;padding:8px;background:var(--card);border:2px solid var(--brand);border-radius:18px}
+#dock[hidden]{display:none}
+#dock button{font-size:26px;min-height:54px;padding:0}
+#dock button.wide{font-size:16px;grid-column:span 2}
+</style>
+</head>
+<body>
+<main class="app">
+<header><h1>Bol Kar Likhein</h1><button id="themeBtn">🌓 Theme</button></header>
+<div id="langRow"><button class="langbtn" data-lang="ur">اردو</button><button class="langbtn" data-lang="en">English</button><button class="langbtn" data-lang="ar">العربية</button></div>
+<div id="warn" role="alert"></div>
+<div id="erabBar" aria-label="Arabic E'rab diacritics toolbar">
+    <button type="button" class="erab-toggle" id="autoErabToggle">✓ اعراب خود بخود / Auto E'rab: ON</button>
+    <button type="button" class="erab-btn" id="applyErabBtn">✨ سارے متن پر اعراب لگائیں</button>
+    <span class="erab-label">إعراب:</span>
+    <button type="button" class="erab-btn" data-mark="&#x064E;" title="Fatha (زبر)">ـَ</button>
+    <button type="button" class="erab-btn" data-mark="&#x064F;" title="Damma (پیش)">ـُ</button>
+    <button type="button" class="erab-btn" data-mark="&#x0650;" title="Kasra (زیر)">ـِ</button>
+    <button type="button" class="erab-btn" data-mark="&#x0651;" title="Shadda (تشدید)">ـّ</button>
+    <button type="button" class="erab-btn" data-mark="&#x0652;" title="Sukun (جزم)">ـْ</button>
+    <button type="button" class="erab-btn" data-mark="&#x064B;" title="Tanween Fath (دو زبر)">ـً</button>
+    <button type="button" class="erab-btn" data-mark="&#x064C;" title="Tanween Damm (دو پیش)">ـٌ</button>
+    <button type="button" class="erab-btn" data-mark="&#x064D;" title="Tanween Kasr (دو زیر)">ـٍ</button>
+    <button type="button" class="erab-btn" data-mark="&#x0670;" title="Alif Khanjariyya (کھڑا زبر)">ـٰ</button>
+    <button type="button" class="erab-btn clear-erab" id="stripErabBtn">إعراب ہٹائیں / Clear E'rab</button>
+    <div id="quranSyncNote">قرآنی اعراب ڈکشنری لوڈ ہو رہی ہے…</div>
+  </div>
+<textarea id="text" aria-label="Your text" dir="rtl" lang="ur"></textarea>
+<div class="meta"><span id="count"></span><span id="saved"></span></div>
+<div id="status" class="off" aria-live="polite">Tap Speak to start</div>
+<nav><button id="undoBtn">↩️<br>Undo</button><button id="listenBtn">🔊 Listen</button><button id="micBtn">🎤 Speak</button><button id="moreBtn" aria-expanded="false">☰<br>More</button></nav>
+</main>
+<div id="sheet" hidden>
+<button id="copyBtn">📋 Copy</button><button id="saveTxtBtn">💾 Save text</button><button id="saveDocBtn">📄 Save Word</button><button id="clearBtn">🗑️ New note</button>
+<div class="full size"><button id="smallerBtn">A−</button><input type="range" id="fontSlider" min="18" max="60" step="2" aria-label="Text size"><button id="biggerBtn">A+</button><span id="fontVal"></span></div>
+<button class="full" id="rateBtn"></button>
+<div class="full"><select id="voiceSelect" aria-label="Read-aloud voice"></select></div>
+<button class="full" id="closeSheet">✕ Close</button>
+</div>
+<button type="button" id="dot" aria-label="Punctuation marks" aria-expanded="false">۔ ،<br>؟ !</button>
+<div id="dock" hidden></div>
+<script>
+(function(){
+  "use strict";
+  function lsGet(k,d){ try{ var v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  var KEY = "urdu_dictation_v3";
+  var ta = document.getElementById('text');
+  var micBtn = document.getElementById('micBtn');
+  var status = document.getElementById('status');
+  var countEl = document.getElementById('count');
+  var savedEl = document.getElementById('saved');
+  var warn = document.getElementById('warn');
+  var erabBar = document.getElementById('erabBar');
+  var quranSyncNote = document.getElementById('quranSyncNote');
+  var autoErabToggle = document.getElementById('autoErabToggle');
+  var voiceCmdHint = document.getElementById('voiceCmdHint');
+  var voiceSelect = document.getElementById('voiceSelect');
+
+  function showWarn(msg){ warn.style.display = "block"; warn.textContent = msg; }
+  function hideWarn(){ warn.style.display = "none"; }
+
+  var isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var actx = null;
+  function beep(freq, ms){
+    if (isiOS) return;
+    try{
+      actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = freq; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0.18, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + ms/1000);
+      o.start(); o.stop(actx.currentTime + ms/1000);
+    }catch(e){}
+  }
+
+  ta.value = lsGet(KEY, "");
+  var hist = [];
+  function snap(v){ if (hist[hist.length-1] !== v){ hist.push(v); if (hist.length > 50) hist.shift(); } }
+  function wordCount(){
+    var t = ta.value.trim();
+    countEl.textContent = "الفاظ: " + (t ? t.split(/\s+/).length : 0);
+  }
+  var saveTimer = null;
+  function autosave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){
+      lsSet(KEY, ta.value);
+      savedEl.textContent = "محفوظ ہو گیا ✓";
+      setTimeout(function(){ savedEl.textContent=""; }, 2500);
+    }, 400);
+    wordCount();
+  }
+  ta.addEventListener('input', function(){ finalText = ta.value; autosave(); });
+  wordCount();
+
+  var slider = document.getElementById('fontSlider');
+  var fontVal = document.getElementById('fontVal');
+  var fontSize = parseInt(lsGet(KEY+"_font_m","24"),10);
+  function setFont(px){
+    fontSize = Math.max(18, Math.min(60, Math.round(px)));
+    ta.style.setProperty('font-size', fontSize + "px", 'important');
+    slider.value = fontSize;
+    fontVal.textContent = fontSize;
+    lsSet(KEY+"_font_m", String(fontSize));
+  }
+  document.getElementById('biggerBtn').addEventListener('click', function(){ setFont(fontSize + 6); beep(990,100); });
+  document.getElementById('smallerBtn').addEventListener('click', function(){ setFont(fontSize - 6); beep(880,100); });
+  slider.addEventListener('input', function(){ setFont(parseInt(slider.value,10)); });
+  setFont(fontSize);
+
+  function shouldCapitalizeStart(prevText){
+    if (!prevText) return true;
+    var trimmed = prevText.replace(/\s+$/, "");
+    if (!trimmed) return true;
+    return /[.۔!?؟:]$/.test(trimmed);
+  }
+  function applyEnglishCapitalization(prevText, chunk){
+    if (!chunk) return chunk;
+    var out = chunk;
+    if (shouldCapitalizeStart(prevText)){
+      out = out.replace(/^([a-z])/, function(_, c){ return c.toUpperCase(); });
+    }
+    return out.replace(/([.۔!?؟]\s+)([a-z])/g, function(_, sep, c){ return sep + c.toUpperCase(); });
+  }
+  function capitalizeExistingEnglishSentences(text){
+    var out = text.replace(/^(\s*)([a-z])/, function(_, sp, c){ return sp + c.toUpperCase(); });
+    return out.replace(/([.۔!?؟]\s+)([a-z])/g, function(_, sep, c){ return sep + c.toUpperCase(); });
+  }
+
+  // Restore dropped Urdu Alif-Madda on common words (اپ -> آپ, اج -> آج, etc.)
+  var URDU_MADDA_MAP = { "اپ":"آپ", "اج":"آج", "اگ":"آگ" };
+  function fixUrduSpelling(chunk){
+    if (!chunk) return chunk;
+    return chunk.replace(/(^|[\s۔،.!?؟(])([ا](?:پ|ج|گ))(?=$|[\s۔،.!?؟)])/g, function(_, prefix, word){
+      return prefix + (URDU_MADDA_MAP[word] || word);
+    });
+  }
+
+  var autoErabEnabled = lsGet("ud_auto_erab", "1") !== "0";
+  var quranVerses = [], quranReady = false;
+  function updateAutoErabUI(){
+    autoErabToggle.classList.toggle('off', !autoErabEnabled);
+    autoErabToggle.textContent = autoErabEnabled ? "✓ اعراب خود بخود / Auto E'rab: ON" : "✕ اعراب خود بخود / Auto E'rab: OFF";
+  }
+  updateAutoErabUI();
+  autoErabToggle.addEventListener('click', function(){
+    autoErabEnabled = !autoErabEnabled;
+    lsSet("ud_auto_erab", autoErabEnabled ? "1" : "0");
+    updateAutoErabUI();
+    beep(autoErabEnabled ? 990 : 520, 90);
+  });
+
+  function stripDiacritics(str){
+    return (str || "").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "");
+  }
+  function normalizeArabicForMatch(str){
+    return stripDiacritics(str)
+      .replace(/[إأآاٱ]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي").replace(/ة/g, "ه").replace(/[^\u0621-\u064A\s]/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function loadQuranCorpus(){
+    try{
+      var raw = sessionStorage.getItem("quran_simple_v1");
+      if (raw){ var cached = JSON.parse(raw); if (Array.isArray(cached) && cached.length > 6000){ buildIndex(cached); return; } }
+    }catch(e){}
+    function buildIndex(ayahs){
+      quranVerses = ayahs.map(function(a){
+        var full = (a.text || "").trim(), words = full.split(/\s+/).filter(Boolean);
+        var normWords = words.map(normalizeArabicForMatch);
+        return { full: full, words: words, normWords: normWords, normText: normWords.join(" ") };
+      });
+      quranReady = quranVerses.length > 0;
+      if (quranReady) quranSyncNote.textContent = "✓ قرآنی اعراب تیار ہے — آیت یا قرآنی فقرہ بولنے پر اعراب خود بخود لگ جائیں گے";
+    }
+    fetch("https://api.alquran.cloud/v1/quran/quran-simple")
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        if (data && data.data && Array.isArray(data.data.surahs)){
+          var flat = [];
+          data.data.surahs.forEach(function(s){ (s.ayahs || []).forEach(function(ay){ flat.push({ text: ay.text }); }); });
+          try{ sessionStorage.setItem("quran_simple_v1", JSON.stringify(flat)); }catch(e){}
+          buildIndex(flat);
+        }
+      }).catch(function(){ quranSyncNote.textContent = "قرآنی ڈکشنری تک رسائی نہیں ہو سکی؛ دستی اعراب بٹن استعمال کریں"; });
+  }
+  loadQuranCorpus();
+
+  function erabKey(w){ return stripDiacritics(w).replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي"); }
+  var erabIndex = null;
+  function buildErabIndex(){
+    var at = Object.create(null), count = Object.create(null), best = Object.create(null);
+    var verses = quranVerses.map(function(v){ return { words:v.words, keys:v.words.map(erabKey) }; });
+    verses.forEach(function(v){ v.keys.forEach(function(k,i){
+      (at[k] = at[k] || []).push([v,i]);
+      var f = v.words[i], n = count[f] = (count[f] || 0) + 1;
+      if (!best[k] || n > count[best[k]]) best[k] = f;
+    }); });
+    erabIndex = { at:at, best:best };
+  }
+  function applyAutoQuranErab(text, force){
+    if ((!autoErabEnabled && !force) || !quranReady || !text) return text;
+    if (!erabIndex) buildErabIndex();
+    var parts = text.split(/(\s+|[.،؟!؛:"()«»…۔\-]+)/), keys = parts.map(erabKey);
+    for (var i = 0; i < parts.length; i += 2){
+      var list = erabIndex.at[keys[i]];
+      if (!list) continue;
+      var len = 0, hit = null;
+      list.forEach(function(o){
+        var n = 0;
+        while (i+2*n < parts.length && o[0].keys[o[1]+n] === keys[i+2*n] && (n === 0 || /^\s+$/.test(parts[i+2*n-1]))) n++;
+        if (n > len){ len = n; hit = o; }
+      });
+      if (len < 2){ parts[i] = erabIndex.best[keys[i]]; continue; }
+      for (var k = 0; k < len; k++) parts[i+2*k] = hit[0].words[hit[1]+k];
+      i += 2*(len-1);
+    }
+    return parts.join("");
+  }
+
+  var LANGS = {
+    ur: { rec:"ur-PK", gtl:"ur", dir:"rtl", label:"اردو", stopChar:"۔", ph:"آپ کی بات یہاں لکھی جائے گی…", hint:'Say: "ختم" / "نقطہ" (۔)  |  "نیا پیراگراف" / "نئی لائن" (¶)' },
+    en: { rec:"en-US", gtl:"en", dir:"ltr", label:"English", stopChar:".", ph:"Your spoken words will appear here…", hint:'Say: "period" / "full stop" (.)  |  "new paragraph" / "next paragraph" (¶)' },
+    ar: { rec:"ar-SA", gtl:"ar", dir:"rtl", label:"العربية", stopChar:".", ph:"تحدث بالعربية أو بالقرآن ليُضاف الإعراب تلقائياً…", hint:'قل: "نقطة" (.)  |  "فقرة جديدة" / "سطر جديد" (¶)' }
+  };
+  var curLang = lsGet("ud_lang", "ur");
+  function L(){ return LANGS[curLang] || LANGS.ur; }
+
+  var availableVoices = [];
+  function scoreVoice(v, langPrefix){
+    var score = 0;
+    var vl = (v.lang || "").toLowerCase();
+    var vn = (v.name || "").toLowerCase();
+    if (vl === langPrefix.toLowerCase()) score += 30;
+    else if (vl.indexOf(langPrefix.toLowerCase() + "-") === 0 || vl.indexOf(langPrefix.toLowerCase()) === 0) score += 20;
+    if (/natural|neural|enhanced|premium|online|google|siri|microsoft/.test(vn)) score += 25;
+    if (!v.localService) score += 5;
+    return score;
+  }
+  function populateVoices(){
+    if (!window.speechSynthesis) return;
+    availableVoices = window.speechSynthesis.getVoices() || [];
+    var savedUri = lsGet("ud_voice_" + curLang, "");
+    var prefix = curLang === "ur" ? "ur" : (curLang === "ar" ? "ar" : "en");
+    var sorted = availableVoices.slice().sort(function(a, b){ return scoreVoice(b, prefix) - scoreVoice(a, prefix); });
+    voiceSelect.innerHTML = '<option value="">Auto best voice (' + prefix.toUpperCase() + ')</option>';
+    sorted.forEach(function(v){
+      var opt = document.createElement('option');
+      opt.value = v.voiceURI;
+      opt.textContent = v.name + " (" + v.lang + ")";
+      if (savedUri && v.voiceURI === savedUri) opt.selected = true;
+      voiceSelect.appendChild(opt);
+    });
+  }
+  if (window.speechSynthesis){
+    populateVoices();
+    window.speechSynthesis.onvoiceschanged = populateVoices;
+  }
+  voiceSelect.addEventListener('change', function(){
+    lsSet("ud_voice_" + curLang, voiceSelect.value);
+  });
+
+  function applyLang(){
+    var l = L();
+    ta.dir = l.dir; ta.lang = l.rec; ta.placeholder = l.ph;
+    erabBar.classList.toggle('show', curLang === 'ar');
+    var bs = document.querySelectorAll('.langbtn');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('active', bs[i].getAttribute('data-lang') === curLang);
+    populateVoices();
+  }
+
+  var bs = document.querySelectorAll('.langbtn');
+  for (var i = 0; i < bs.length; i++){
+    bs[i].addEventListener('click', function(){
+      curLang = this.getAttribute('data-lang');
+      lsSet("ud_lang", curLang);
+      applyLang();
+      if (wantListening) toggleMic();
+      hideWarn();
+      status.textContent = "زبان تبدیل ہو گئی: " + L().label;
+      beep(990, 100);
+    });
+  }
+  applyLang();
+
+  var dot = document.getElementById('dot'), dock = document.getElementById('dock');
+  function edit(value, pos){ ta.value = finalText = value; ta.focus(); ta.selectionStart = ta.selectionEnd = pos; autosave(); beep(800,60); }
+  function punct(kind){
+    var v = wantListening ? finalText : ta.value;
+    var a = wantListening ? v.length : ta.selectionStart, b = wantListening ? v.length : ta.selectionEnd;
+    if (kind === 'madda'){
+      var p = a; while (p > 0 && /\s/.test(v[p-1])) p--;
+      var q = p - 1; while (q >= 0 && !/\s/.test(v[q]) && v[q] !== 'ا') q--;
+      if (v[q] !== 'ا') q = v[a] === 'ا' ? a : -1;
+      if (q < 0){ status.textContent = "پہلے «ا» والے لفظ کے بعد ٹیپ کریں"; beep(220,250); return; }
+      snap(v); edit(v.slice(0,q) + 'آ' + v.slice(q+1), a); return;
+    }
+    snap(v);
+    if (kind === 'del'){ var from = a === b ? Math.max(0,a-1) : a; edit(v.slice(0,from) + v.slice(b), from); return; }
+    var head = v.slice(0,a), tail = v.slice(b), add = kind;
+    if (kind === 'para') add = '\n\n'; else if (kind === 'line') add = '\n';
+    else if ('“(« '.indexOf(kind) < 0){ head = head.replace(/[ \t]+$/,''); if (kind !== '-') add += ' '; }
+    if (/\s$/.test(add)) tail = tail.replace(/^[ \t]+/,'');
+    edit(head + add + tail, head.length + add.length);
+  }
+  function fillDock(){
+    var en = curLang === 'en';
+    var marks = (en ? ['.', ',', '?', ';'] : ['۔', '،', '؟', '؛']).concat(['!', ':', '-', '…', '“', '”', '(', ')']);
+    if (curLang === 'ar') marks[0] = '.';
+    var items = marks.map(function(m){ return [m,m]; }).concat([['␣ Space',' '],['⌫ Delete','del'],['↵ Line','line'],['¶ Para','para']]);
+    if (!en) items.push(['آ Madda','madda']);
+    items.push(['✕ Close','close']);
+    dock.innerHTML = '';
+    items.forEach(function(it){
+      var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = it[0];
+      if (it[0].length > 1) btn.className = 'wide';
+      btn.onclick = function(){ if (it[1] === 'close') openDock(false); else punct(it[1]); };
+      dock.appendChild(btn);
+    });
+  }
+  function place(x, y){
+    dot.style.left = Math.max(4, Math.min(x, innerWidth - dot.offsetWidth - 4)) + 'px';
+    dot.style.top = Math.max(4, Math.min(y, innerHeight - dot.offsetHeight - 4)) + 'px';
+    if (dock.hidden) return;
+    var r = dot.getBoundingClientRect(), h = dock.offsetHeight;
+    dock.style.left = Math.max(4, Math.min(r.left, innerWidth - dock.offsetWidth - 4)) + 'px';
+    var top = r.bottom + 8 + h <= innerHeight ? r.bottom + 8 : r.top - 8 - h;
+    dock.style.top = Math.max(4, top) + 'px';
+  }
+  function openDock(on){ if (on) fillDock(); dock.hidden = !on; dot.setAttribute('aria-expanded', on); place(dot.offsetLeft, dot.offsetTop); }
+  var drag = null, moved = false;
+  dot.addEventListener('pointerdown', function(e){ drag = [e.clientX, e.clientY, dot.offsetLeft, dot.offsetTop]; moved = false; dot.setPointerCapture(e.pointerId); });
+  dot.addEventListener('pointermove', function(e){
+    if (!drag) return;
+    var dx = e.clientX - drag[0], dy = e.clientY - drag[1];
+    if (Math.abs(dx) + Math.abs(dy) > 10) moved = true;
+    if (moved) place(drag[2] + dx, drag[3] + dy);
+  });
+  function drop(){ if (drag && moved) lsSet('ud_dot', dot.offsetLeft + ',' + dot.offsetTop); drag = null; }
+  dot.addEventListener('pointerup', drop); dot.addEventListener('pointercancel', drop);
+  dot.addEventListener('click', function(){ if (!moved) openDock(dock.hidden); moved = false; });
+  var saved = lsGet('ud_dot','').split(',');
+  if (saved.length === 2) place(+saved[0], +saved[1]); else place(12, innerHeight - 250);
+  addEventListener('resize', function(){ place(dot.offsetLeft, dot.offsetTop); });
+  var langBtns = document.querySelectorAll('.langbtn');
+  for (var n = 0; n < langBtns.length; n++) langBtns[n].addEventListener('click', function(){ if (!dock.hidden) openDock(true); });
+  document.getElementById('applyErabBtn').addEventListener('click', function(){
+    if (wantListening) toggleMic();
+    if (!quranReady){ status.textContent = "اعراب ڈکشنری ابھی تیار نہیں"; beep(220,250); return; }
+    snap(ta.value); edit(applyAutoQuranErab(ta.value, true), 0);
+  });
+
+  var erabBtns = document.querySelectorAll('.erab-btn[data-mark]');
+  for (var j = 0; j < erabBtns.length; j++){
+    erabBtns[j].addEventListener('click', function(){
+      var mark = this.getAttribute('data-mark'); snap(ta.value);
+      var start = ta.selectionStart || 0, end = ta.selectionEnd || 0, val = ta.value;
+      ta.value = val.slice(0, start) + mark + val.slice(end);
+      ta.focus(); ta.selectionStart = ta.selectionEnd = start + mark.length;
+      finalText = ta.value; autosave(); beep(880, 60);
+    });
+  }
+  document.getElementById('stripErabBtn').addEventListener('click', function(){ snap(ta.value);
+    ta.value = stripDiacritics(ta.value);
+    finalText = ta.value; autosave();
+    status.textContent = "اعراب ہٹا دیے گئے / E'rab cleared";
+    beep(520, 100);
+  });
+
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null, wantListening = false, finalText = ta.value || "";
+
+  function appendSpoken(base, addition){
+    var clean = (addition || "").trim();
+    if (!clean) return base;
+    if (curLang === 'ur') clean = fixUrduSpelling(clean);
+    else if (curLang === 'ar') clean = applyAutoQuranErab(clean);
+    else if (curLang === 'en') clean = applyEnglishCapitalization(base, clean);
+    if (!base) return clean;
+    if (/\n$/.test(base)) return base + clean;
+    return base + (/\s$/.test(base) ? "" : " ") + clean;
+  }
+
+  if (SR){
+    rec = new SR();
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.onresult = function(ev){
+      var interim = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++){
+        var r = ev.results[i];
+        if (r.isFinal){
+          snap(finalText); finalText = appendSpoken(finalText, r[0].transcript);
+        } else {
+          interim += (interim ? " " : "") + r[0].transcript.trim();
+        }
+      }
+      if (interim){
+        interim = interim.trim();
+        if (curLang === 'ar' && autoErabEnabled && quranReady) interim = applyAutoQuranErab(interim);
+        else if (curLang === 'en') interim = applyEnglishCapitalization(finalText, interim);
+      }
+      var sep = (!finalText || /\n$/.test(finalText) || /\s$/.test(finalText)) ? "" : " ";
+      var combined = interim ? (finalText + sep + interim) : finalText;
+      if (curLang === 'en') combined = capitalizeExistingEnglishSentences(combined);
+      ta.value = combined;
+      ta.scrollTop = ta.scrollHeight;
+      autosave();
+    };
+    rec.onstart = function(){ clearTimeout(watch); };
+    rec.onend = function(){
+      if (!wantListening) return;
+      setTimeout(function(){
+        if (!wantListening) return;
+        try{ rec.start(); }catch(e){ micFail('restart'); }
+      }, 300);
+    };
+    rec.onerror = function(ev){
+      if (ev.error === 'no-speech' || ev.error === 'aborted') return;
+      micFail(ev.error);
+    };
+  }
+  var watch = null;
+  function micFail(code){
+    if (wantListening) toggleMic();
+    var msg = (isiOS && curLang === 'ur')
+      ? "آئی پیڈ پر اردو بول کر لکھنا دستیاب نہیں۔ Apple does not offer Urdu dictation on iPad."
+      : (code === 'network') ? "انٹرنیٹ کا مسئلہ ہے — دوبارہ کوشش کریں"
+      : (code === 'not-allowed' || code === 'service-not-allowed') ? "مائیکروفون اور Dictation کی اجازت چیک کریں"
+      : "ریکارڈنگ شروع نہیں ہو سکی — دوبارہ دبائیں";
+    showWarn(msg + " [" + code + "]");
+    window.scrollTo(0,0);
+  }
+
+  function toggleMic(){
+    if (!rec){ showWarn("اس براؤزر میں بول کر لکھنے کی سہولت دستیاب نہیں ہے۔"); return; }
+    hideWarn();
+    if (!wantListening){
+      finalText = ta.value; wantListening = true; rec.lang = L().rec;
+      micBtn.classList.add('listening');
+      micBtn.childNodes[0].textContent = "⏹️ Stop";
+      status.className = "on";
+      status.textContent = "🔴 سن رہے ہیں (" + L().label + ")… بولیں";
+      clearTimeout(watch);
+      watch = setTimeout(function(){ micFail('no-start'); }, 10000);
+      try{ rec.start(); }catch(e){ micFail('start'); return; }
+      beep(880,150);
+    } else {
+      wantListening = false;
+      clearTimeout(watch);
+      micBtn.classList.remove('listening');
+      micBtn.childNodes[0].textContent = "🎤 Speak";
+      status.className = "off";
+      status.textContent = "تیار ہے — نیچے بڑا بٹن دبائیں";
+      try{ rec.stop(); }catch(e){}
+      beep(440,180);
+    }
+  }
+  micBtn.addEventListener('click', toggleMic);
+
+  // Read Aloud: speechSynthesis for English, cloud audio queue for Urdu & Arabic
+  var listenBtn = document.getElementById('listenBtn');
+  var rate = parseFloat(lsGet("ud_rate","0.96"));
+  function listenLabel(on){ listenBtn.childNodes[0].textContent = on ? "⏹️ Stop" : "🔊 Listen"; }
+  var currentAudio = null, ttsPlaying = false, ttsTimer = null;
+
+  function stopAudio(){
+    ttsPlaying = false;
+    listenLabel(false);
+    clearTimeout(ttsTimer);
+    if (window.speechSynthesis){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+    if (currentAudio){ currentAudio.pause(); currentAudio = null; }
+  }
+
+  function playCloudQueue(chunks){
+    if (!ttsPlaying || !chunks.length){
+      ttsPlaying = false; listenLabel(false);
+      status.textContent = "✓ سنانا مکمل ہوا";
+      return;
+    }
+    var part = chunks.shift();
+    var audioUrl = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + L().gtl + "&q=" + encodeURIComponent(part);
+    currentAudio = new Audio(audioUrl);
+    currentAudio.playbackRate = rate;
+    currentAudio.play().then(function(){
+      status.textContent = "🔊 سنا جا رہا ہے…";
+    }).catch(function(){
+      stopAudio();
+      showWarn("آواز چلانے میں انٹرنیٹ یا براؤزر کا مسئلہ پیش آیا۔");
+      status.textContent = "خرابی";
+    });
+    currentAudio.onended = function(){ playCloudQueue(chunks); };
+  }
+
+  function pickExplicitVoice(){
+    var selectedUri = voiceSelect.value;
+    if (!selectedUri || !window.speechSynthesis) return null;
+    var voices = window.speechSynthesis.getVoices() || [];
+    for (var i = 0; i < voices.length; i++){
+      if (voices[i].voiceURI === selectedUri) return voices[i];
+    }
+    return null;
+  }
+
+  function speakEnglishChunks(chunks, explicitVoice){
+    if (!ttsPlaying) return;
+    if (!chunks.length){
+      ttsPlaying = false; listenLabel(false);
+      status.textContent = "✓ سنانا مکمل ہوا";
+      return;
+    }
+    var utter = new SpeechSynthesisUtterance(chunks.shift());
+    utter.lang = L().rec;
+    if (explicitVoice) utter.voice = explicitVoice;
+    utter.rate = rate;
+    utter.onstart = function(){ status.textContent = "🔊 سنا جا رہا ہے…"; };
+    utter.onend = function(){ speakEnglishChunks(chunks, explicitVoice); };
+    utter.onerror = function(){ if (!ttsPlaying) return; stopAudio(); status.textContent = "خرابی"; };
+    window.speechSynthesis.speak(utter);
+  }
+
+  listenBtn.addEventListener('click', function(){
+    var t = ta.value.trim();
+    if (!t){ showWarn("پہلے کچھ لکھوائیں — متن خالی ہے۔"); return; }
+    if (ttsPlaying || (currentAudio && !currentAudio.paused)){
+      stopAudio();
+      status.textContent = "سننا روک دیا گیا";
+      return;
+    }
+    if (wantListening) toggleMic();
+    hideWarn();
+
+    var rawChunks = t.match(/[^.۔!?؟\n]+[.۔!?؟\n]?/g) || [t];
+    var chunks = [];
+    rawChunks.forEach(function(c){ (c.trim().match(/.{1,180}(\s|$)|\S+/g) || []).forEach(function(p){ if (p.trim()) chunks.push(p.trim()); }); });
+    listenLabel(true);
+
+    ttsPlaying = true;
+    status.textContent = "🔊 سنا جا رہا ہے…";
+
+    var voice = pickExplicitVoice() || (window.speechSynthesis && (window.speechSynthesis.getVoices() || []).filter(function(v){ return v.lang.toLowerCase().indexOf(curLang) === 0; })[0]);
+    if (window.speechSynthesis && (curLang === 'en' || voice)){
+      try{ window.speechSynthesis.cancel(); }catch(e){}
+      var explicitVoice = voice;
+      ttsTimer = setTimeout(function(){
+        if (!ttsPlaying) return;
+        speakEnglishChunks(chunks, explicitVoice);
+      }, 60);
+    } else {
+      playCloudQueue(chunks);
+    }
+  });
+
+  // Downloads Export (.txt and Word-compatible .doc)
+  function downloadBlob(blob, filename){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+  function escapeHtml(s){
+    return String(s || "").replace(/[&<>"']/g, function(c){
+      return ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c];
+    });
+  }
+
+  document.getElementById('saveTxtBtn').addEventListener('click', function(){
+    var t = ta.value;
+    if (!t.trim()){ showWarn("محفوظ کرنے کے لیے پہلے کچھ لکھیں۔"); return; }
+    hideWarn();
+    var blob = new Blob(["\uFEFF" + t], { type: "text/plain;charset=utf-8" });
+    downloadBlob(blob, "suno_article.txt");
+    savedEl.textContent = "Downloads میں محفوظ ہو گیا (.txt) ✓";
+    beep(990, 120);
+  });
+
+  document.getElementById('saveDocBtn').addEventListener('click', function(){
+    var t = ta.value;
+    if (!t.trim()){ showWarn("ورڈ فائل بنانے کے لیے پہلے کچھ لکھیں۔"); return; }
+    hideWarn();
+    var dir = L().dir;
+    var paras = t.split(/\n+/).map(function(p){
+      return '<p dir="' + dir + '" style="font-size:18pt;line-height:1.8;margin:0 0 12pt 0;">' + escapeHtml(p) + '</p>';
+    }).join("");
+    var docHtml = '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="' + L().gtl + '" dir="' + dir + '"><head><meta charset="utf-8"><title>Suno Article</title></head><body>' + paras + '</body></html>';
+    var blob = new Blob(["\uFEFF" + docHtml], { type: "application/msword;charset=utf-8" });
+    downloadBlob(blob, "suno_article.doc");
+    savedEl.textContent = "Downloads میں محفوظ ہو گیا (.doc) ✓";
+    beep(990, 120);
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    ta.select();
+    navigator.clipboard.writeText(ta.value);
+    savedEl.textContent = "کاپی ہو گیا ✓";
+    beep(990,120);
+  });
+
+  var theme = lsGet('ud_hc','') || '0';
+  function applyTheme(){ document.body.classList.toggle('hc', theme !== '0'); document.body.classList.toggle('yb', theme === '2'); }
+  applyTheme();
+  document.getElementById('themeBtn').addEventListener('click', function(){
+    theme = String((Number(theme) + 1) % 2); applyTheme(); lsSet('ud_hc', theme); beep(880,100);
+  });
+  var clearBtn = document.getElementById('clearBtn'), clearHTML = clearBtn.innerHTML, armed = null;
+  function disarm(){ clearTimeout(armed); armed = null; clearBtn.innerHTML = clearHTML; }
+  clearBtn.addEventListener('click', function(){
+    if (!armed){
+      clearBtn.innerHTML = "⚠️ مٹانے کے لیے دوبارہ دبائیں<small>Press again to erase</small>";
+      armed = setTimeout(disarm, 6000); beep(330,300); return;
+    }
+    disarm(); stopAudio(); if (wantListening) toggleMic();
+    snap(ta.value); finalText = ta.value = ""; autosave();
+    status.textContent = "نیا مضمون تیار ہے — غلطی ہو تو «واپس» دبائیں";
+  });
+  document.getElementById('undoBtn').addEventListener('click', function(){
+    if (wantListening) toggleMic();
+    if (!hist.length){ status.textContent = "واپس لانے کو کچھ نہیں"; beep(220,200); return; }
+    finalText = ta.value = hist.pop(); autosave(); ta.scrollTop = ta.scrollHeight;
+    status.textContent = "آخری تبدیلی واپس ہو گئی"; beep(600,120);
+  });
+  var rateBtn = document.getElementById('rateBtn');
+  function showRate(){ rateBtn.textContent = rate < 0.9 ? "🐢 آہستہ / Slow" : "🚶 عام رفتار / Normal"; }
+  rateBtn.addEventListener('click', function(){ rate = rate < 0.9 ? 0.96 : 0.7; lsSet('ud_rate', rate); showRate(); });
+  showRate();
+})();
+
+(function(){
+  var sheet = document.getElementById('sheet'), more = document.getElementById('moreBtn');
+  function show(on){ sheet.hidden = !on; more.setAttribute('aria-expanded', on); }
+  more.onclick = function(){ show(sheet.hidden); };
+  ['closeSheet','copyBtn','saveTxtBtn','saveDocBtn'].forEach(function(id){ document.getElementById(id).addEventListener('click', function(){ show(false); }); });
+})();
+</script>
+</body>
+</html>
