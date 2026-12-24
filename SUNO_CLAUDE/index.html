@@ -1,89 +1,218 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ur" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
-<title>Bol Kar Likhein</title>
+<title>اردو بول کر لکھیں — Urdu Dictation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f6f7;--card:#fff;--ink:#14232b;--muted:#4d5f69;--line:#c9d5da;--brand:#0c6167;--on:#fff;--stop:#b3261e}
-body.hc{--bg:#0f171b;--card:#1a262c;--ink:#f2f7f8;--muted:#b4c5cc;--line:#3a4b53;--brand:#5fd0c5;--on:#06201e;--stop:#ff8a80}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Noto Nastaliq Urdu",sans-serif}
-.app{max-width:640px;height:100%;height:100dvh;margin:auto;display:flex;flex-direction:column;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-header{display:flex;justify-content:space-between;align-items:center}
-h1{font-size:22px;margin:0}
-button,select{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;min-height:48px;padding:6px 12px;cursor:pointer}
-button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #e58a00;outline-offset:2px}
-#langRow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.langbtn.active{background:var(--brand);border-color:var(--brand);color:var(--on)}
-#warn{display:none;border:2px solid var(--stop);color:var(--stop);background:var(--card);border-radius:12px;padding:8px 12px}
-#status{text-align:center;color:var(--muted);line-height:2}
-#status.on{color:var(--stop);font-weight:700}
-textarea{flex:1;min-height:120px;width:100%;resize:none;padding:14px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font-family:"Noto Nastaliq Urdu",serif;line-height:2.2}
-textarea[lang="ar-SA"]{font-family:Amiri,serif;line-height:2}
-textarea[lang="en-US"]{font-family:system-ui,sans-serif;line-height:1.6}
-.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:15px}
-#erabBar{display:none;gap:6px;overflow-x:auto;flex:none;align-items:center}
-#erabBar.show{display:flex}
-#erabBar>*{flex:none;white-space:nowrap}
-.erab-btn{font-size:24px;min-width:48px}
-#erabBar #quranSyncNote{font-size:14px;color:var(--muted)}
-#autoErabToggle.off{opacity:.6}
-nav{display:grid;grid-template-columns:1fr 1fr 2fr 1fr;gap:8px}
-nav button{min-height:64px;font-size:15px;padding:4px}
-#micBtn{background:var(--brand);border-color:var(--brand);color:var(--on);font-size:21px}
-#micBtn.listening{background:var(--stop);border-color:var(--stop)}
-#sheet{position:fixed;inset:auto 0 0;z-index:30;max-width:640px;max-height:85dvh;overflow:auto;margin:auto;background:var(--bg);border:1.5px solid var(--line);border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0006;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#sheet[hidden]{display:none}
-.full{grid-column:1/-1}
-.size{display:flex;gap:8px;align-items:center}
-.size input{flex:1;min-width:0;accent-color:var(--brand)}
-#clearBtn{color:var(--stop);border-color:var(--stop)}
-#voiceSelect{width:100%;min-width:0}
-#dot,#dock button{background:var(--brand);color:var(--on);border:2px solid var(--card)}
-#dot{position:fixed;z-index:20;width:64px;height:64px;min-height:0;padding:0;border-radius:50%;font-size:15px;line-height:1.5;touch-action:none;box-shadow:0 3px 10px #0006}
-#dock{position:fixed;z-index:19;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(330px,96vw);max-height:70dvh;overflow:auto;padding:8px;background:var(--card);border:2px solid var(--brand);border-radius:18px}
-#dock[hidden]{display:none}
-#dock button{font-size:26px;min-height:54px;padding:0}
-#dock button.wide{font-size:16px;grid-column:span 2}
+  :root{
+    --ink:#111111; --paper:#fffdf5; --green:#0b6b35; --green-dark:#084d26;
+    --red:#b00020; --gold:#b8860b; --blue:#123a8f; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#ece7d8;color:var(--ink);
+    font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',Tahoma,sans-serif;}
+  .wrap{max-width:980px;margin:0 auto;padding:16px 14px 40px}
+  header{text-align:center;padding:10px 6px 2px}
+  h1{font-size:40px;line-height:2;margin:4px 0 0;color:var(--green-dark)}
+  .sub{font-size:20px;line-height:2;color:#333;margin:0}
+  .ver{display:inline-block;background:var(--gold);color:#fff;font-family:Arial,sans-serif;
+    font-size:14px;font-weight:bold;padding:3px 12px;border-radius:20px;direction:ltr}
+  #warn{display:none;background:#ffe3e3;border:3px solid var(--red);color:#5d000d;
+    font-size:22px;line-height:1.9;padding:12px 16px;border-radius:14px;margin:14px 0;text-align:center}
+  #status{text-align:center;font-size:28px;line-height:2;min-height:64px;margin:10px 0 4px;font-weight:bold}
+  #status.on{color:var(--red)}
+  #status.off{color:var(--green-dark)}
+  .micbtn{display:block;width:100%;border:none;cursor:pointer;border-radius:22px;
+    padding:22px 10px 30px;font-family:inherit;font-size:44px;line-height:1.9;font-weight:bold;
+    background:var(--green);color:#fff;box-shadow:0 6px 0 var(--green-dark)}
+  .micbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--green-dark)}
+  .micbtn.listening{background:var(--red);box-shadow:0 6px 0 #6d0013}
+  .micbtn small{display:block;font-size:20px;font-weight:normal}
+  .langrow{display:flex;gap:10px;margin-top:14px}
+  .langbtn{flex:1;border:3px solid #8a825f;cursor:pointer;border-radius:16px;padding:10px 4px 16px;
+    font-family:inherit;font-size:25px;line-height:1.8;font-weight:bold;background:#ddd6bd;color:#222}
+  .langbtn.active{background:#0b6b35;border-color:var(--green-dark);color:#fff}
+  .langbtn small{display:block;font-size:14px;font-weight:normal;font-family:Arial,sans-serif}
 
-/* desktop layout */
-body{font-size:16px}
-.app{max-width:1280px;height:100vh;margin:auto;display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;padding:16px}
-aside,main{display:flex;flex-direction:column;gap:10px;min-height:0}
-aside{overflow:auto;padding-right:4px}
-button,select{min-height:42px;font-size:16px;border-radius:10px}
-h1{font-size:21px}
-#micBtn{min-height:60px;font-size:20px;flex:none}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#sheet,#sheet[hidden]{position:static;display:grid;max-height:none;overflow:visible;margin:0;padding:12px 0 0;border:0;border-top:1.5px solid var(--line);border-radius:0;box-shadow:none;background:none;flex:none}
-small{color:var(--muted)}
-textarea{padding:24px 32px}
-#dot{width:60px;height:60px;font-size:14px}
-#dock button{min-height:44px;font-size:22px}
-#dock button.wide{font-size:15px}
-@media (max-width:760px){.app{height:auto;grid-template-columns:1fr}textarea{min-height:55vh}}
+  #punctBar{
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;
+    background:#fffdf5;border:2px solid #c9c2a4;border-radius:14px;padding:10px 14px;
+  }
+  .punct-btn{
+    border:2px solid #8a825f;background:#f4efe0;color:#1f1f1f;border-radius:12px;
+    padding:6px 16px;font-family:inherit;font-size:21px;line-height:1.7;font-weight:bold;cursor:pointer;
+  }
+  .punct-btn:hover{background:#e7dfc6;}
+  .punct-btn:active{transform:translateY(2px);}
+  .voice-hint{
+    font-family:Arial,sans-serif;font-size:14px;color:#4a4638;
+    margin-right:auto;direction:ltr;text-align:left;
+  }
+
+  #erabBar{
+    display:none;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;
+    background:#fffdf5;border:2px solid var(--gold);border-radius:14px;padding:10px 12px;direction:rtl;
+  }
+  #erabBar.show{display:flex;}
+  #erabBar .erab-label{font-family:'Amiri',serif;font-size:22px;font-weight:bold;color:#4a3400;margin-left:6px;}
+  .erab-toggle{
+    border:2px solid var(--green-dark);background:var(--green);color:#fff;border-radius:10px;
+    padding:6px 12px;font-family:'Noto Nastaliq Urdu',Arial,sans-serif;font-size:16px;font-weight:bold;cursor:pointer;
+  }
+  .erab-toggle.off{background:#666;border-color:#444;}
+  .erab-btn{
+    border:2px solid #b8860b;background:#fdf3d8;color:#2c1e00;border-radius:10px;
+    padding:4px 12px;min-width:48px;font-family:'Amiri',serif;font-size:28px;line-height:1.4;cursor:pointer;font-weight:bold;
+  }
+  .erab-btn:hover{background:#f5e1a4;}
+  .erab-btn:active{transform:translateY(2px);}
+  .erab-btn.clear-erab{
+    font-family:'Noto Nastaliq Urdu',Arial,sans-serif;font-size:16px;background:#7a1020;color:#fff;
+    border-color:#5a0b17;padding:6px 12px;margin-right:auto;
+  }
+  #quranSyncNote{width:100%;font-family:'Amiri','Noto Nastaliq Urdu',Arial,sans-serif;font-size:16px;color:#4a3400;margin-top:2px;}
+
+  textarea{width:100%;min-height:340px;margin-top:14px;background:var(--paper);
+    border:3px solid #8a825f;border-radius:16px;padding:20px 22px;color:var(--ink);
+    font-family:inherit;font-size:38px;line-height:2.3;resize:vertical}
+  textarea[lang="ar-SA"]{font-family:'Amiri','Traditional Arabic',serif;line-height:2.1;}
+  textarea[lang="en-US"]{font-family:Arial,Helvetica,sans-serif;line-height:1.6;}
+  textarea:focus{outline:4px solid var(--blue);outline-offset:2px}
+
+  .fontrow{display:flex;align-items:center;gap:12px;margin-top:14px;background:#fff;
+    border:2px solid #c9c2a4;border-radius:14px;padding:10px 16px;flex-wrap:wrap}
+  .fontrow .flabel{font-size:22px;line-height:1.8;font-weight:bold;white-space:nowrap}
+  .fontrow input[type=range]{flex:1;min-width:140px;height:44px;accent-color:var(--green);cursor:pointer}
+  .fontrow .fval{font-family:Arial,sans-serif;font-size:22px;font-weight:bold;min-width:52px;text-align:center}
+  .fbtn{border:none;cursor:pointer;border-radius:12px;padding:8px 18px 14px;font-family:inherit;
+    font-size:24px;line-height:1.6;font-weight:bold;color:#fff;background:#4a4a4a;white-space:nowrap}
+  .voice-select{
+    flex:1 1 260px;height:44px;border-radius:12px;border:2px solid #8a825f;
+    background:#fffdf5;color:#111;padding:0 12px;font-family:Arial,sans-serif;font-size:15px;direction:ltr;
+  }
+
+  .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+  .btn{flex:1 1 200px;border:none;cursor:pointer;border-radius:16px;padding:14px 8px 20px;
+    font-family:inherit;font-size:26px;line-height:1.9;font-weight:bold;color:#fff;background:var(--blue)}
+  .btn:active{transform:translateY(3px)}
+  .btn.gold{background:var(--gold)} .btn.grey{background:#4a4a4a} .btn.darkred{background:#7a1020}
+  .btn small{display:block;font-size:15px;font-weight:normal;font-family:Arial,sans-serif}
+  .meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+  #count{font-size:21px;line-height:2;color:#333}
+  #saved{font-size:19px;line-height:2;color:var(--green-dark)}
+  .en{font-family:Arial,sans-serif;direction:ltr;font-size:15px;color:#555;line-height:1.6}
+
+  .wrap{display:flex;flex-direction:column}
+  .wrap>*{order:9}
+  .wrap>header{order:0} #warn{order:1} #status{order:2;min-height:44px;font-size:24px;margin:4px 0}
+  #topRow{order:3;display:flex;gap:10px;position:sticky;top:0;z-index:5;padding:4px 0;background:#ece7d8}
+  #topRow .micbtn{flex:1;width:auto;font-size:26px;padding:12px 6px 16px;position:static}
+  #topRow .btn{flex:1;font-size:26px;margin:0;border-radius:22px}
+  #langRow{order:4}
+  #punctBar{order:5}
+  #erabBar{order:6}
+  #text{order:7;min-height:260px;height:46vh}
+  .meta{order:8} .fontrow{order:9} .row{order:10}
+  h1{font-size:30px;line-height:1.7}
+
+  /* Refined Dark Mode: Warm Midnight Slate, Ivory & Gold */
+  body.hc{background:#121826;color:#f5efe0}
+  body.hc h1{color:#f0c45a}
+  body.hc .sub,body.hc #count{color:#cfc7b4}
+  body.hc #saved{color:#52d18c}
+  body.hc #status.on{color:#ff6b7a}
+  body.hc #status.off{color:#52d18c}
+  body.hc .ver{background:#c99b38;color:#121826}
+  body.hc #warn{background:#381620;border-color:#ff6b7a;color:#ffd6dc}
+  body.hc #topRow{background:#121826}
+  body.hc .micbtn{background:#1e6f46;color:#f7f3e8;border:2px solid #52d18c;box-shadow:0 4px 0 #104228}
+  body.hc .micbtn.listening{background:#8f1d32;color:#fff;border-color:#ff6b7a;box-shadow:0 4px 0 #570e1c}
+  body.hc .btn{background:#223863;color:#f5efe0;border:2px solid #5c85d6;box-shadow:none}
+  body.hc .btn.gold{background:#382b12;color:#f7d47c;border-color:#d4a338}
+  body.hc .btn.grey{background:#232c3d;color:#ece5d5;border-color:#68758f}
+  body.hc .btn.darkred{background:#471925;color:#ffd4da;border-color:#d45b70}
+  body.hc .langbtn{background:#1d2638;color:#e6decb;border:2px solid #53607a}
+  body.hc .langbtn.active{background:#1b5e3c;color:#ffffff;border-color:#52d18c}
+  body.hc #punctBar,body.hc #erabBar,body.hc .fontrow{background:#182030;color:#f5efe0;border:2px solid #485570}
+  body.hc .punct-btn{background:#243047;color:#f5efe0;border:2px solid #6b7b9c}
+  body.hc .voice-hint,body.hc #erabBar .erab-label,body.hc #quranSyncNote{color:#e3d4ad}
+  body.hc .erab-btn{background:#262116;color:#f7d47c;border:2px solid #b88c2a}
+  body.hc .erab-btn:hover{background:#362e1d}
+  body.hc .erab-btn.clear-erab{background:#471925;color:#ffd4da;border-color:#c95367}
+  body.hc .fbtn{background:#273247;color:#f5efe0;border:2px solid #6b7b9c}
+  body.hc .voice-select{background:#171f2e;color:#f7f2e4;border-color:#c99b38}
+  body.hc textarea{background:#171f2e;color:#f7f2e4;border:2px solid #c99b38}
+  body.hc textarea:focus{outline:3px solid #f0c45a}
+  body.hc .en{color:#b8b09e}
+
+  /* low vision */
+  #undoRow{order:4;display:flex;margin-top:10px}
+  .fontrow{order:6}
+  .btn small,.micbtn small,.langbtn small{font-size:19px}
+  .voice-hint,.en,.voice-select,#quranSyncNote{font-size:19px}
+  .voice-select{height:56px}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:6px solid #ff8c00;outline-offset:3px}
+  body.yb,body.yb #topRow,body.yb #punctBar,body.yb #erabBar,body.yb .fontrow,body.yb textarea,body.yb select{background:#000;color:#ff0}
+  body.yb h1,body.yb p,body.yb span,body.yb #status.on,body.yb #status.off,body.yb #quranSyncNote{color:#ff0}
+  body.yb button,body.yb .btn.gold,body.yb .btn.grey,body.yb .btn.darkred,body.yb .micbtn{background:#000;color:#ff0;border:3px solid #ff0;box-shadow:none}
+  body.yb .langbtn.active,body.yb .micbtn.listening{background:#ff0;color:#000}
+  body.yb textarea{border:4px solid #ff0}
+
+  #dot,#dock button{font-family:'Noto Nastaliq Urdu',Arial,sans-serif;font-weight:bold;cursor:pointer;background:#123a8f;color:#fff;border:3px solid #fff}
+  #dot{position:fixed;z-index:20;width:84px;height:84px;border-radius:50%;font-size:20px;line-height:1.6;touch-action:none;box-shadow:0 3px 10px #0008}
+  #dock{position:fixed;z-index:19;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(340px,96vw);max-height:80vh;overflow:auto;padding:8px;background:#fff;border:3px solid #123a8f;border-radius:16px}
+  #dock[hidden]{display:none}
+  #dock button{font-size:34px;line-height:1.6;min-height:64px;border-radius:12px}
+  #dock button.wide{font-size:18px;grid-column:span 2}
+  body.yb #dot,body.yb #dock button{background:#000;color:#ff0;border-color:#ff0}
+  body.yb #dock{background:#000;border-color:#ff0}
+
+  /* desktop: larger text to match the big buttons; layout unchanged */
+  @media (min-width:700px){
+    #topRow .micbtn,#topRow .btn{font-size:36px}
+    .btn,.row .btn{font-size:34px}
+    .langbtn{font-size:36px}
+    .btn small,.micbtn small,.langbtn small{font-size:23px;line-height:1.6}
+    .fbtn,.fontrow .flabel,.fontrow .fval{font-size:30px}
+    .voice-select{font-size:22px}
+    .erab-toggle,.erab-btn.clear-erab,#erabBar #applyErabBtn{font-size:23px}
+    .erab-btn{font-size:38px}
+    #status{font-size:30px}
+    #count,#saved{font-size:25px}
+  }
 </style>
 </head>
 <body>
-<div class="app">
-<aside>
-<header><h1>Bol Kar Likhein</h1><button id="themeBtn">🌓 Theme</button></header>
-<div id="langRow"><button class="langbtn" data-lang="ur">اردو</button><button class="langbtn" data-lang="en">English</button><button class="langbtn" data-lang="ar">العربية</button></div>
-<button id="micBtn" title="F2">🎤 Speak</button>
-<div class="pair"><button id="listenBtn">🔊 Listen</button><button id="undoBtn">↩️ Undo</button></div>
-<div id="sheet"><button id="copyBtn">📋 Copy</button><button id="saveTxtBtn">💾 Save text</button><button id="saveDocBtn">📄 Save Word</button><button id="clearBtn">🗑️ New note</button>
-<div class="full size"><button id="smallerBtn">A−</button><input type="range" id="fontSlider" min="18" max="60" step="2" aria-label="Text size"><button id="biggerBtn">A+</button><span id="fontVal"></span></div>
-<button class="full" id="rateBtn"></button>
-<div class="full"><select id="voiceSelect" aria-label="Read-aloud voice"></select></div></div>
-<small>Press F2 to start or stop speaking.</small>
-</aside>
-<main>
-<div id="warn" role="alert"></div>
-<div id="erabBar" aria-label="Arabic E'rab diacritics toolbar">
+<div class="wrap">
+  <header>
+    <h1>اردو بول کر لکھیں</h1>
+    <p class="sub">بولیں — لکھا ہوا متن خود بخود آ جائے گا</p>
+  </header>
+
+  <div id="warn" role="alert"></div>
+  <div id="status" class="off" aria-live="polite">تیار ہے — نیچے بڑا بٹن دبائیں اور بولنا شروع کریں</div>
+
+  <div id="topRow">
+    <button id="micBtn" class="micbtn" aria-label="Start or stop dictation">
+      🎤 بولنا شروع کریں
+      <small>Press, then speak — دبائیں اور بولیں</small>
+    </button>
+    <button class="btn gold" id="listenBtn">🔊 سنو<small>Listen — EN speech / UR·AR audio</small></button>
+  </div>
+
+  <div class="row" id="langRow">
+    <button class="btn langbtn" data-lang="ur">اردو<small>Urdu</small></button>
+    <button class="btn langbtn" data-lang="en">English<small>English</small></button>
+    <button class="btn langbtn" data-lang="ar">العربية<small>Arabic</small></button>
+  </div>
+
+  <div id="undoRow"><button type="button" class="btn grey" id="undoBtn">↩️ واپس<small>Undo last</small></button></div>
+
+  <div id="erabBar" aria-label="Arabic E'rab diacritics toolbar">
     <button type="button" class="erab-toggle" id="autoErabToggle">✓ اعراب خود بخود / Auto E'rab: ON</button>
     <button type="button" class="erab-btn" id="applyErabBtn">✨ سارے متن پر اعراب لگائیں</button>
     <span class="erab-label">إعراب:</span>
@@ -99,11 +228,36 @@ textarea{padding:24px 32px}
     <button type="button" class="erab-btn clear-erab" id="stripErabBtn">إعراب ہٹائیں / Clear E'rab</button>
     <div id="quranSyncNote">قرآنی اعراب ڈکشنری لوڈ ہو رہی ہے…</div>
   </div>
-<textarea id="text" aria-label="Your text" dir="rtl" lang="ur"></textarea>
-<div class="meta"><span id="count"></span><span id="saved"></span></div>
-<div id="status" class="off" aria-live="polite">Tap Speak to start</div>
-</main>
+
+  <div class="fontrow">
+    <span class="flabel">خط کا سائز</span>
+    <button class="fbtn" id="smallerBtn">A−</button>
+    <input type="range" id="fontSlider" min="24" max="80" step="2" value="38" aria-label="Text size">
+    <button class="fbtn" id="biggerBtn">A+</button>
+    <button type="button" class="fbtn" id="rateBtn"></button>
+    <span class="fval" id="fontVal">38</span>
+    <select id="voiceSelect" class="voice-select" aria-label="Select read-aloud voice"></select>
+  </div>
+
+  <textarea id="text" dir="rtl" lang="ur" placeholder="آپ کی بات یہاں لکھی جائے گی…"></textarea>
+  <p class="en" id="diag" style="text-align:left"></p>
+
+  <div class="meta">
+    <span id="count">الفاظ: 0</span>
+    <span id="saved"></span>
+  </div>
+
+  <div class="row">
+    <button class="btn" id="saveTxtBtn">💾 محفوظ کریں<small>Save as text file (.txt)</small></button>
+    <button class="btn" id="saveDocBtn">📄 ورڈ فائل<small>Save as Word file (.docx)</small></button>
+    <button class="btn grey" id="copyBtn">📋 کاپی کریں<small>Copy text</small></button>
+    <button class="btn grey" id="themeBtn">🌓 رنگ بدلیں<small>Day / Night / Yellow on black</small></button>
+  </div>
+  <div class="row">
+    <button class="btn darkred" id="clearBtn">🗑️ نیا مضمون<small>Start new article</small></button>
+  </div>
 </div>
+
 <button type="button" id="dot" aria-label="Punctuation marks" aria-expanded="false">۔ ،<br>؟ !</button>
 <div id="dock" hidden></div>
 
@@ -164,13 +318,13 @@ textarea{padding:24px 32px}
 
   var slider = document.getElementById('fontSlider');
   var fontVal = document.getElementById('fontVal');
-  var fontSize = parseInt(lsGet(KEY+"_font_m","24"),10);
+  var fontSize = parseInt(lsGet(KEY+"_font","38"),10);
   function setFont(px){
-    fontSize = Math.max(18, Math.min(60, Math.round(px)));
+    fontSize = Math.max(24, Math.min(80, Math.round(px)));
     ta.style.setProperty('font-size', fontSize + "px", 'important');
     slider.value = fontSize;
     fontVal.textContent = fontSize;
-    lsSet(KEY+"_font_m", String(fontSize));
+    lsSet(KEY+"_font", String(fontSize));
   }
   document.getElementById('biggerBtn').addEventListener('click', function(){ setFont(fontSize + 6); beep(990,100); });
   document.getElementById('smallerBtn').addEventListener('click', function(){ setFont(fontSize - 6); beep(880,100); });
@@ -409,7 +563,7 @@ textarea{padding:24px 32px}
   dot.addEventListener('pointerup', drop); dot.addEventListener('pointercancel', drop);
   dot.addEventListener('click', function(){ if (!moved) openDock(dock.hidden); moved = false; });
   var saved = lsGet('ud_dot','').split(',');
-  if (saved.length === 2) place(+saved[0], +saved[1]); else place(innerWidth - 100, innerHeight - 190);
+  if (saved.length === 2) place(+saved[0], +saved[1]); else place(12, innerHeight - 110);
   addEventListener('resize', function(){ place(dot.offsetLeft, dot.offsetTop); });
   var langBtns = document.querySelectorAll('.langbtn');
   for (var n = 0; n < langBtns.length; n++) langBtns[n].addEventListener('click', function(){ if (!dock.hidden) openDock(true); });
@@ -507,7 +661,7 @@ textarea{padding:24px 32px}
     if (!wantListening){
       finalText = ta.value; wantListening = true; rec.lang = L().rec;
       micBtn.classList.add('listening');
-      micBtn.childNodes[0].textContent = "⏹️ Stop";
+      micBtn.childNodes[0].textContent = "⏹️ بولنا بند کریں ";
       status.className = "on";
       status.textContent = "🔴 سن رہے ہیں (" + L().label + ")… بولیں";
       clearTimeout(watch);
@@ -518,7 +672,7 @@ textarea{padding:24px 32px}
       wantListening = false;
       clearTimeout(watch);
       micBtn.classList.remove('listening');
-      micBtn.childNodes[0].textContent = "🎤 Speak";
+      micBtn.childNodes[0].textContent = "🎤 بولنا شروع کریں ";
       status.className = "off";
       status.textContent = "تیار ہے — نیچے بڑا بٹن دبائیں";
       try{ rec.stop(); }catch(e){}
@@ -530,7 +684,7 @@ textarea{padding:24px 32px}
   // Read Aloud: speechSynthesis for English, cloud audio queue for Urdu & Arabic
   var listenBtn = document.getElementById('listenBtn');
   var rate = parseFloat(lsGet("ud_rate","0.96"));
-  function listenLabel(on){ listenBtn.childNodes[0].textContent = on ? "⏹️ Stop" : "🔊 Listen"; }
+  function listenLabel(on){ listenBtn.childNodes[0].textContent = on ? "⏹️ روکیں" : "🔊 سنو"; }
   var currentAudio = null, ttsPlaying = false, ttsTimer = null;
 
   function stopAudio(){
@@ -693,7 +847,7 @@ textarea{padding:24px 32px}
   function applyTheme(){ document.body.classList.toggle('hc', theme !== '0'); document.body.classList.toggle('yb', theme === '2'); }
   applyTheme();
   document.getElementById('themeBtn').addEventListener('click', function(){
-    theme = String((Number(theme) + 1) % 2); applyTheme(); lsSet('ud_hc', theme); beep(880,100);
+    theme = String((Number(theme) + 1) % 3); applyTheme(); lsSet('ud_hc', theme); beep(880,100);
   });
   var clearBtn = document.getElementById('clearBtn'), clearHTML = clearBtn.innerHTML, armed = null;
   function disarm(){ clearTimeout(armed); armed = null; clearBtn.innerHTML = clearHTML; }
@@ -717,9 +871,6 @@ textarea{padding:24px 32px}
   rateBtn.addEventListener('click', function(){ rate = rate < 0.9 ? 0.96 : 0.7; lsSet('ud_rate', rate); showRate(); });
   showRate();
 })();
-
-
-document.addEventListener('keydown', function(e){ if (e.key === 'F2'){ e.preventDefault(); document.getElementById('micBtn').click(); } });
 </script>
 </body>
 </html>
