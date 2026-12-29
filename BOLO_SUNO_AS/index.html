@@ -195,6 +195,9 @@
   #erabBar,#quranSyncNote{display:none !important}
   #quickBar button{font-family:Arial,sans-serif;font-size:46px;line-height:47px;-webkit-text-stroke:2px currentColor}
   #quickBar small{-webkit-text-stroke:0;line-height:1.3}
+
+  /* use the full screen width */
+  .wrap{max-width:none;padding-left:8px;padding-right:8px}
 </style>
 </head>
 <body>
@@ -242,7 +245,7 @@
   <div class="fontrow">
     <span class="flabel">خط کا سائز</span>
     <button class="fbtn" id="smallerBtn">A−</button>
-    <input type="range" id="fontSlider" min="24" max="80" step="2" value="38" aria-label="Text size">
+    <input type="range" id="fontSlider" min="24" max="80" step="2" value="80" aria-label="Text size">
     <button class="fbtn" id="biggerBtn">A+</button>
     <button type="button" class="fbtn" id="rateBtn"></button>
     <span class="fval" id="fontVal">38</span>
@@ -336,13 +339,13 @@
 
   var slider = document.getElementById('fontSlider');
   var fontVal = document.getElementById('fontVal');
-  var fontSize = parseInt(lsGet(KEY+"_font","38"),10);
+  var fontSize = parseInt(lsGet(KEY+"_font_s","80"),10);
   function setFont(px){
     fontSize = Math.max(24, Math.min(80, Math.round(px)));
     ta.style.setProperty('font-size', fontSize + "px", 'important');
     slider.value = fontSize;
     fontVal.textContent = fontSize;
-    lsSet(KEY+"_font", String(fontSize));
+    lsSet(KEY+"_font_s", String(fontSize));
   }
   document.getElementById('biggerBtn').addEventListener('click', function(){ setFont(fontSize + 6); beep(990,100); });
   document.getElementById('smallerBtn').addEventListener('click', function(){ setFont(fontSize - 6); beep(880,100); });
