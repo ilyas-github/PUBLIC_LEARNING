@@ -361,6 +361,12 @@
     if (shouldCapitalizeStart(prevText)){
       out = out.replace(/^([a-z])/, function(_, c){ return c.toUpperCase(); });
     }
+    else {
+      var first = (out.match(/^[A-Za-z’']+/) || [""])[0];
+      var keep = /^(I|I['’].*|Allah|God|Pakistan|Canada|January|February|March|April|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Urdu|English)$/;
+      var isName = first && new RegExp("[a-z,] " + first + "\\b").test(prevText);
+      if (/^[A-Z](?![A-Z])/.test(first) && !keep.test(first) && !isName) out = out.charAt(0).toLowerCase() + out.slice(1);
+    }
     return out.replace(/([.۔!?؟]\s+)([a-z])/g, function(_, sep, c){ return sep + c.toUpperCase(); });
   }
   function capitalizeExistingEnglishSentences(text){
