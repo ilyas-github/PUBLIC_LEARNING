@@ -351,12 +351,11 @@
   }
 
   // Restore dropped Urdu Alif-Madda on common words (اپ -> آپ, اج -> آج, etc.)
-  var URDU_MADDA_MAP = { "اپ":"آپ", "اج":"آج", "اگ":"آگ" };
-  function fixUrduSpelling(chunk){
-    if (!chunk) return chunk;
-    return chunk.replace(/(^|[\s۔،.!?؟(])([ا](?:پ|ج|گ))(?=$|[\s۔،.!?؟)])/g, function(_, prefix, word){
-      return prefix + (URDU_MADDA_MAP[word] || word);
-    });
+  var AA_WORDS = "آگاہی آگاہ آج آہستہ آہستگی آہنی آئندہ آواز آوازیں آمد آمدنی آستین آنا آنے آنی آتا آتی آتے آیا آئی آئے آئیں آئیے آؤ آؤں آمادگی آمادہ آخری آخر آسکتا آسکتی آسکتے آمریت آپ آپا آپس آگ آگے آدمی آدھا آدھی آداب آرام آرزو آسان آسانی آسمان آنکھ آنکھیں آنکھوں آنسو آنگن آزاد آزادی آزمائش آباد آبادی آفت آفتاب آغاز آئین آئینہ آلودگی آشنا آثار آٹا آہٹ آفس آپریشن".split(" ");
+  var AA_MAP = Object.create(null);
+  AA_WORDS.forEach(function(w){ AA_MAP["ا" + w.slice(1)] = w; });
+  function fixUrduSpelling(text){
+    return text.replace(/[\u0621-\u065F\u0670-\u06D3]+/g, function(w){ return AA_MAP[w] || w; });
   }
 
   var autoErabEnabled = lsGet("ud_auto_erab", "1") !== "0";
