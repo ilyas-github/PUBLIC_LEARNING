@@ -2,60 +2,54 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Bol Kar Likhein</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f6f7;--card:#fff;--ink:#14232b;--muted:#4d5f69;--line:#c9d5da;--brand:#0c6167;--on:#fff;--stop:#b3261e}
-body.hc{--bg:#0f171b;--card:#1a262c;--ink:#f2f7f8;--muted:#b4c5cc;--line:#3a4b53;--brand:#5fd0c5;--on:#06201e;--stop:#ff8a80}
-*{box-sizing:border-box}
+body{--bg:#f7f3ea;--card:#fffdf8;--ink:#23201a;--line:#ddd2bd;--brand:#8a6320;--on:#fff}
+body[data-t=midnight]{--bg:#10131c;--card:#1a1f2d;--ink:#eee9dc;--line:#333b52;--brand:#d4ad5c;--on:#17130a}
+body[data-t=emerald]{--bg:#eef5f1;--card:#fff;--ink:#12261f;--line:#c3dacf;--brand:#0f6b52;--on:#fff}
+body[data-t=rose]{--bg:#faf0f1;--card:#fffafa;--ink:#2e1b21;--line:#e8cbd1;--brand:#93354e;--on:#fff}
+body[data-t=contrast]{--bg:#000;--card:#000;--ink:#ff0;--line:#ff0;--brand:#ff0;--on:#000}
+*{box-sizing:border-box}[hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Noto Nastaliq Urdu",sans-serif}
-.app{max-width:640px;height:100%;height:100dvh;margin:auto;display:flex;flex-direction:column;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-header{display:flex;justify-content:space-between;align-items:center}
-h1{font-size:22px;margin:0}
-button,select{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;min-height:48px;padding:6px 12px;cursor:pointer}
-button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #e58a00;outline-offset:2px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+button,select{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:6px 10px;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+h1{font:600 22px Georgia,serif;margin:0;color:var(--brand)}
+#micBtn,.langbtn.active{background:var(--brand);color:var(--on);border-color:var(--brand)}
+#micBtn.listening{background:#b3261e;color:#fff;border-color:#b3261e}
 #langRow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.langbtn.active{background:var(--brand);border-color:var(--brand);color:var(--on)}
-#warn{display:none;border:2px solid var(--stop);color:var(--stop);background:var(--card);border-radius:12px;padding:8px 12px}
-#status{text-align:center;color:var(--muted);line-height:2}
-#status.on{color:var(--stop);font-weight:700}
-textarea{flex:1;min-height:120px;width:100%;resize:none;padding:14px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font-family:"Noto Nastaliq Urdu",serif;line-height:2.2}
-textarea[lang="ar-SA"]{font-family:Amiri,serif;line-height:2}
-textarea[lang="en-US"]{font-family:system-ui,sans-serif;line-height:1.6}
-.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:15px}
-#erabBar{display:none;gap:6px;overflow-x:auto;flex:none;align-items:center}
-#erabBar.show{display:flex}
-#erabBar>*{flex:none;white-space:nowrap}
-.erab-btn{font-size:24px;min-width:48px}
-#erabBar #quranSyncNote{font-size:14px;color:var(--muted)}
-#autoErabToggle.off{opacity:.6}
-nav{display:grid;grid-template-columns:1fr 1fr 2fr 1fr;gap:8px}
-nav button{min-height:64px;font-size:15px;padding:4px}
-#micBtn{background:var(--brand);border-color:var(--brand);color:var(--on);font-size:21px}
-#micBtn.listening{background:var(--stop);border-color:var(--stop)}
-#sheet{position:fixed;inset:auto 0 0;z-index:30;max-width:640px;max-height:85dvh;overflow:auto;margin:auto;background:var(--bg);border:1.5px solid var(--line);border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0006;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#sheet[hidden]{display:none}
-.full{grid-column:1/-1}
-.size{display:flex;gap:8px;align-items:center}
-.size input{flex:1;min-width:0;accent-color:var(--brand)}
-#clearBtn{color:var(--stop);border-color:var(--stop)}
-#voiceSelect{width:100%;min-width:0}
-#dot,#dock button{background:var(--brand);color:var(--on);border:2px solid var(--card)}
-#dot{position:fixed;z-index:20;width:64px;height:64px;min-height:0;padding:0;border-radius:50%;font-size:15px;line-height:1.5;touch-action:none;box-shadow:0 3px 10px #0006}
-#dock{position:fixed;z-index:19;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(330px,96vw);max-height:70dvh;overflow:auto;padding:8px;background:var(--card);border:2px solid var(--brand);border-radius:18px}
-#dock[hidden]{display:none}
-#dock button{font-size:26px;min-height:54px;padding:0}
-#dock button.wide{font-size:16px;grid-column:span 2}
-</style>
+#warn{display:none;border:2px solid #b3261e;border-radius:10px;padding:8px}
+textarea{flex:1;min-height:140px;width:100%;resize:none;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 4px 18px #0001;font-family:Georgia,'Noto Nastaliq Urdu',serif!important;line-height:2.3}
+body[data-font=naskh] textarea{font-family:Georgia,Amiri,serif!important;line-height:2}
+#quickBar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#quickBar button{font-size:28px;line-height:1.1}
+#quickBar small{display:block;font-size:11px}
+#erabBar{display:none;gap:6px;overflow-x:auto;flex:none}#erabBar.show{display:flex}#erabBar>*{flex:none}
+.erab-btn{font-size:22px}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{grid-column:1/-1}
+.size{display:flex;gap:6px;align-items:center}.size input{flex:1;min-width:0;accent-color:var(--brand)}
+#voiceSelect{width:100%}
+#dot,#dock button{background:var(--brand);color:var(--on)}
+#dot{position:fixed;z-index:20;width:56px;height:56px;border-radius:50%;padding:0;font-size:13px;touch-action:none}
+#dock{position:fixed;z-index:19;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(320px,96vw);max-height:70vh;overflow:auto;padding:8px;background:var(--card);border:2px solid var(--brand);border-radius:16px}
+#dock button{font-size:22px;padding:0}#dock .wide{grid-column:span 2;font-size:15px}
+#preview{position:fixed;inset:0;z-index:40;overflow:auto;background:#777;padding:12px}
+.pvbar{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+#page{max-width:794px;margin:auto;background:#fff;color:#111;padding:40px 32px;min-height:80%}
+@media print{body>*:not(#preview){display:none!important}html,body{height:auto;background:#fff}#preview{position:static;padding:0;background:#fff}.pvbar{display:none}#page{padding:0}}
+.app{height:100vh;height:100dvh;max-width:640px;margin:auto;display:flex;flex-direction:column;gap:8px;padding:8px}
+main{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+nav{display:grid;grid-template-columns:1fr 1fr 2fr 1fr;gap:6px}nav button{min-height:58px;font-size:14px}nav #micBtn{font-size:20px}
+#sheet{display:none;position:fixed;inset:auto 0 0;z-index:30;max-height:80dvh;overflow:auto;background:var(--bg);border-top:2px solid var(--brand);padding:14px}
+#sheet.open{display:grid}</style>
 </head>
 <body>
-<main class="app">
-<header><h1>Bol Kar Likhein</h1><button id="themeBtn">🌓 Theme</button></header>
-<div id="langRow"><button class="langbtn" data-lang="ur">اردو</button><button class="langbtn" data-lang="en">English</button><button class="langbtn" data-lang="ar">العربية</button></div>
-<div id="warn" role="alert"></div>
+<div class="app"><header style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1>Bol Kar Likhein</h1><button id="themeBtn">🎨</button></header>
+<div id="langRow"><button class="langbtn" data-lang="ur">اردو</button><button class="langbtn" data-lang="en">English</button><button class="langbtn" data-lang="ar">العربية</button></div><main><div id="warn" role="alert"></div>
 <div id="erabBar" aria-label="Arabic E'rab diacritics toolbar">
     <button type="button" class="erab-toggle" id="autoErabToggle">✓ اعراب خود بخود / Auto E'rab: ON</button>
     <button type="button" class="erab-btn" id="applyErabBtn">✨ سارے متن پر اعراب لگائیں</button>
@@ -72,21 +66,18 @@ nav button{min-height:64px;font-size:15px;padding:4px}
     <button type="button" class="erab-btn clear-erab" id="stripErabBtn">إعراب ہٹائیں / Clear E'rab</button>
     <div id="quranSyncNote">قرآنی اعراب ڈکشنری لوڈ ہو رہی ہے…</div>
   </div>
-<textarea id="text" aria-label="Your text" dir="rtl" lang="ur"></textarea>
-<div class="meta"><span id="count"></span><span id="saved"></span></div>
-<div id="status" class="off" aria-live="polite">Tap Speak to start</div>
-<nav><button id="undoBtn">↩️<br>Undo</button><button id="listenBtn">🔊 Listen</button><button id="micBtn">🎤 Speak</button><button id="moreBtn" aria-expanded="false">☰<br>More</button></nav>
-</main>
-<div id="sheet" hidden>
-<button id="copyBtn">📋 Copy</button><button id="saveTxtBtn">💾 Save text</button><button id="saveDocBtn">📄 Save Word</button><button id="clearBtn">🗑️ New note</button>
-<div class="full size"><button id="smallerBtn">A−</button><input type="range" id="fontSlider" min="18" max="60" step="2" aria-label="Text size"><button id="biggerBtn">A+</button><span id="fontVal"></span></div>
-<button class="full" id="rateBtn"></button>
-<div class="full"><select id="voiceSelect" aria-label="Read-aloud voice"></select></div>
-<button class="full" id="closeSheet">✕ Close</button>
-</div>
-<button type="button" id="dot" aria-label="Punctuation marks" aria-expanded="false">۔ ،<br>؟ !</button>
-<div id="dock" hidden></div>
-<script>
+<div id="quickBar"><button data-p="stop">۔<small>Stop</small></button><button data-p="comma">،<small>Comma</small></button><button data-p="ask">؟<small>Ask</small></button><button data-p="line">↵<small>Line</small></button><button data-p="para">¶<small>Para</small></button></div>
+<textarea id="text" aria-label="Your text" dir="auto"></textarea>
+<div class="meta"><span id="status" aria-live="polite">Press Speak to start</span><span id="count"></span><span id="saved"></span></div></main><nav><button id="undoBtn">↩️ Undo</button><button id="listenBtn">🔊 Listen</button><button id="micBtn">🎤 Speak</button><button id="moreBtn">☰ More</button></nav></div><div id="sheet" class="tools"><select class="full" id="writeFont" aria-label="Urdu and Arabic writing font"><option value="nastaliq">Writing font: Nastaliq</option><option value="naskh">Writing font: Naskh</option></select>
+<button class="full" id="previewBtn">📑 Preview / PDF</button>
+<button id="copyBtn">📋 Copy</button><button id="fbBtn">📘 Facebook</button><button id="saveDocBtn">📄 Word</button><button id="saveTxtBtn">💾 Text</button>
+<div class="full size"><button id="smallerBtn">A−</button><input type="range" id="fontSlider" min="24" max="80" step="2" aria-label="Text size"><button id="biggerBtn">A+</button><span id="fontVal"></span></div>
+<button class="full" id="rateBtn"></button><div class="full"><select id="voiceSelect" aria-label="Voice"></select></div>
+<button class="full" id="clearBtn">🗑️ New note</button><button class="full" onclick="document.getElementById('sheet').classList.remove('open')">✕ Close</button></div>
+<div id="preview" hidden><div class="pvbar"><button id="pvPrint">🖨️ Print / Save PDF</button><button id="pvCopy">Copy with fonts</button><button id="pvClose">✕ Close</button></div><div id="page"></div></div>
+<button id="dot" aria-label="Punctuation">۔ ،</button><div id="dock" hidden></div>
+<script>function scriptOf(p){ return /[ٹڈڑںھہۂےۓیکگچپژ]/.test(p) ? 'ur' : /[\u0600-\u06FF]/.test(p) ? 'ar' : 'en'; }
+
 (function(){
   "use strict";
   function lsGet(k,d){ try{ var v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }
@@ -138,18 +129,18 @@ nav button{min-height:64px;font-size:15px;padding:4px}
     }, 400);
     wordCount();
   }
-  ta.addEventListener('input', function(){ finalText = ta.value; autosave(); });
+  ta.addEventListener('input', function(){ shown.len = 0; finalText = ta.value; autosave(); });
   wordCount();
 
   var slider = document.getElementById('fontSlider');
   var fontVal = document.getElementById('fontVal');
-  var fontSize = parseInt(lsGet(KEY+"_font_m","24"),10);
+  var fontSize = parseInt(lsGet(KEY+"_font_f","30"),10);
   function setFont(px){
-    fontSize = Math.max(18, Math.min(60, Math.round(px)));
+    fontSize = Math.max(24, Math.min(80, Math.round(px)));
     ta.style.setProperty('font-size', fontSize + "px", 'important');
     slider.value = fontSize;
     fontVal.textContent = fontSize;
-    lsSet(KEY+"_font_m", String(fontSize));
+    lsSet(KEY+"_font_f", String(fontSize));
   }
   document.getElementById('biggerBtn').addEventListener('click', function(){ setFont(fontSize + 6); beep(990,100); });
   document.getElementById('smallerBtn').addEventListener('click', function(){ setFont(fontSize - 6); beep(880,100); });
@@ -168,6 +159,12 @@ nav button{min-height:64px;font-size:15px;padding:4px}
     if (shouldCapitalizeStart(prevText)){
       out = out.replace(/^([a-z])/, function(_, c){ return c.toUpperCase(); });
     }
+    else {
+      var first = (out.match(/^[A-Za-z’']+/) || [""])[0];
+      var keep = /^(I|I['’].*|Allah|God|Pakistan|Canada|January|February|March|April|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Urdu|English)$/;
+      var isName = first && new RegExp("[a-z,] " + first + "\\b").test(prevText);
+      if (/^[A-Z](?![A-Z])/.test(first) && !keep.test(first) && !isName) out = out.charAt(0).toLowerCase() + out.slice(1);
+    }
     return out.replace(/([.۔!?؟]\s+)([a-z])/g, function(_, sep, c){ return sep + c.toUpperCase(); });
   }
   function capitalizeExistingEnglishSentences(text){
@@ -176,12 +173,12 @@ nav button{min-height:64px;font-size:15px;padding:4px}
   }
 
   // Restore dropped Urdu Alif-Madda on common words (اپ -> آپ, اج -> آج, etc.)
-  var URDU_MADDA_MAP = { "اپ":"آپ", "اج":"آج", "اگ":"آگ" };
-  function fixUrduSpelling(chunk){
-    if (!chunk) return chunk;
-    return chunk.replace(/(^|[\s۔،.!?؟(])([ا](?:پ|ج|گ))(?=$|[\s۔،.!?؟)])/g, function(_, prefix, word){
-      return prefix + (URDU_MADDA_MAP[word] || word);
-    });
+  var AA_WORDS = "آگاہی آگاہ آج آہستہ آہستگی آہنی آئندہ آواز آوازیں آمد آمدنی آستین آنا آنے آنی آتا آتی آتے آیا آئی آئے آئیں آئیے آؤ آؤں آمادگی آمادہ آخری آخر آسکتا آسکتی آسکتے آمریت آپ آپا آپس آگ آگے آدمی آدھا آدھی آداب آرام آرزو آسان آسانی آسمان آنکھ آنکھیں آنکھوں آنسو آنگن آزاد آزادی آزمائش آباد آبادی آفت آفتاب آغاز آئین آئینہ آلودگی آشنا آثار آٹا آہٹ آفس آپریشن آجا آجاؤ آجائیں آجائے آجاتا آجاتی آجاتے".split(" ");
+  var AA_MAP = Object.create(null);
+  AA_WORDS.forEach(function(w){ AA_MAP["ا" + w.slice(1)] = w; });
+  AA_MAP["ا"] = "آ"; AA_MAP["جآؤ"] = "جاؤ";
+  function fixUrduSpelling(text){
+    return text.replace(/[\u0621-\u065F\u0670-\u06D3]+/g, function(w){ return AA_MAP[w] || w; });
   }
 
   var autoErabEnabled = lsGet("ud_auto_erab", "1") !== "0";
@@ -332,10 +329,10 @@ nav button{min-height:64px;font-size:15px;padding:4px}
   applyLang();
 
   var dot = document.getElementById('dot'), dock = document.getElementById('dock');
-  function edit(value, pos){ ta.value = finalText = value; ta.focus(); ta.selectionStart = ta.selectionEnd = pos; autosave(); beep(800,60); }
+  function edit(value, pos){ shown.len = 0; ta.value = finalText = value; ta.focus(); ta.selectionStart = ta.selectionEnd = pos; autosave(); beep(800,60); }
   function punct(kind){
     var v = wantListening ? finalText : ta.value;
-    var a = wantListening ? v.length : ta.selectionStart, b = wantListening ? v.length : ta.selectionEnd;
+    var a = wantListening ? caretPos() : ta.selectionStart, b = wantListening ? a : ta.selectionEnd;
     if (kind === 'madda'){
       var p = a; while (p > 0 && /\s/.test(v[p-1])) p--;
       var q = p - 1; while (q >= 0 && !/\s/.test(v[q]) && v[q] !== 'ا') q--;
@@ -388,14 +385,24 @@ nav button{min-height:64px;font-size:15px;padding:4px}
   dot.addEventListener('pointerup', drop); dot.addEventListener('pointercancel', drop);
   dot.addEventListener('click', function(){ if (!moved) openDock(dock.hidden); moved = false; });
   var saved = lsGet('ud_dot','').split(',');
-  if (saved.length === 2) place(+saved[0], +saved[1]); else place(12, innerHeight - 250);
+  if (saved.length === 2) place(+saved[0], +saved[1]); else place(12, innerHeight - 110);
   addEventListener('resize', function(){ place(dot.offsetLeft, dot.offsetTop); });
   var langBtns = document.querySelectorAll('.langbtn');
   for (var n = 0; n < langBtns.length; n++) langBtns[n].addEventListener('click', function(){ if (!dock.hidden) openDock(true); });
   document.getElementById('applyErabBtn').addEventListener('click', function(){
     if (wantListening) toggleMic();
     if (!quranReady){ status.textContent = "اعراب ڈکشنری ابھی تیار نہیں"; beep(220,250); return; }
-    snap(ta.value); edit(applyAutoQuranErab(ta.value, true), 0);
+    snap(ta.value); edit(ta.value.split('\n').map(function(p){ return scriptOf(p) === 'ar' ? applyAutoQuranErab(p, true) : p; }).join('\n'), 0);
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#quickBar button'), function(btn){
+    btn.addEventListener('click', function(){
+      var k = btn.getAttribute('data-p'), en = curLang === 'en';
+      if (k === 'stop') k = curLang === 'ur' ? '۔' : '.';
+      else if (k === 'comma') k = en ? ',' : '،';
+      else if (k === 'ask') k = en ? '?' : '؟';
+      punct(k);
+    });
   });
 
   var erabBtns = document.querySelectorAll('.erab-btn[data-mark]');
@@ -429,30 +436,37 @@ nav button{min-height:64px;font-size:15px;padding:4px}
     return base + (/\s$/.test(base) ? "" : " ") + clean;
   }
 
+  var shown = { start: 0, len: 0 };
+  function caretPos(){
+    var c = ta.selectionStart;
+    if (shown.len && c > shown.start) c = Math.max(shown.start, c - shown.len);
+    return Math.min(c, finalText.length);
+  }
+
   if (SR){
     rec = new SR();
     rec.continuous = true;
     rec.interimResults = true;
     rec.onresult = function(ev){
-      var interim = "";
+      var interim = "", pos = caretPos();
+      var head = finalText.slice(0, pos), tail = finalText.slice(pos);
+      function gap(h){ return (tail && h && !/\s$/.test(h) && !/^[\s۔،.!?؟؛:]/.test(tail)) ? " " : ""; }
       for (var i = ev.resultIndex; i < ev.results.length; i++){
         var r = ev.results[i];
         if (r.isFinal){
-          snap(finalText); finalText = appendSpoken(finalText, r[0].transcript);
+          snap(finalText); head = appendSpoken(head, r[0].transcript); finalText = head + gap(head) + tail;
         } else {
           interim += (interim ? " " : "") + r[0].transcript.trim();
         }
       }
-      if (interim){
-        interim = interim.trim();
-        if (curLang === 'ar' && autoErabEnabled && quranReady) interim = applyAutoQuranErab(interim);
-        else if (curLang === 'en') interim = applyEnglishCapitalization(finalText, interim);
-      }
-      var sep = (!finalText || /\n$/.test(finalText) || /\s$/.test(finalText)) ? "" : " ";
-      var combined = interim ? (finalText + sep + interim) : finalText;
+      interim = interim.trim();
+      var withInterim = interim ? appendSpoken(head, interim) : head;
+      var combined = withInterim + gap(withInterim) + tail;
       if (curLang === 'en') combined = capitalizeExistingEnglishSentences(combined);
       ta.value = combined;
-      ta.scrollTop = ta.scrollHeight;
+      ta.selectionStart = ta.selectionEnd = withInterim.length;
+      shown = { start: head.length, len: withInterim.length - head.length };
+      if (!tail) ta.scrollTop = ta.scrollHeight;
       autosave();
     };
     rec.onstart = function(){ clearTimeout(watch); };
@@ -626,18 +640,38 @@ nav button{min-height:64px;font-size:15px;padding:4px}
     beep(990, 120);
   });
 
+  function makeDocx(text, rtl){
+    function x(v){ return v.replace(/[\x00-\x08\x0B-\x1F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+    var body = text.split("\n").map(function(p){
+      return '<w:p>' + (rtl ? '<w:pPr><w:bidi/></w:pPr>' : '') + '<w:r><w:rPr><w:rFonts w:cs="' + (scriptOf(p) === 'ar' ? 'Amiri' : 'Noto Nastaliq Urdu') + '"/>' + (rtl ? '<w:rtl/>' : '') + '<w:sz w:val="32"/><w:szCs w:val="36"/></w:rPr><w:t xml:space="preserve">' + x(p) + '</w:t></w:r></w:p>';
+    }).join("");
+    var head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', pk = 'http://schemas.openxmlformats.org/';
+    var files = [
+      ['[Content_Types].xml', head + '<Types xmlns="' + pk + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+      ['_rels/.rels', head + '<Relationships xmlns="' + pk + 'package/2006/relationships"><Relationship Id="rId1" Type="' + pk + 'officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+      ['word/document.xml', head + '<w:document xmlns:w="' + pk + 'wordprocessingml/2006/main"><w:body>' + body + '</w:body></w:document>']
+    ];
+    function crc(d){ var c = -1; for (var i = 0; i < d.length; i++){ c ^= d[i]; for (var k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); } return (c ^ -1) >>> 0; }
+    function rec(vals){ var out = []; vals.forEach(function(v){ for (var i = 0; i < v[1]; i++) out.push((v[0] >>> (8*i)) & 255); }); return new Uint8Array(out); }
+    var enc = new TextEncoder(), parts = [], dir = [], off = 0, dsize = 0;
+    files.forEach(function(f){
+      var n = enc.encode(f[0]), d = enc.encode(f[1]);
+      var common = [[20,2],[0,2],[0,2],[0,2],[33,2],[crc(d),4],[d.length,4],[d.length,4],[n.length,2],[0,2]];
+      var local = rec([[0x04034b50,4]].concat(common));
+      var central = rec([[0x02014b50,4],[20,2]].concat(common, [[0,2],[0,2],[0,2],[0,4],[off,4]]));
+      parts.push(local, n, d); dir.push(central, n);
+      off += local.length + n.length + d.length; dsize += central.length + n.length;
+    });
+    var end = rec([[0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[dsize,4],[off,4],[0,2]]);
+    return new Blob(parts.concat(dir, [end]), { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  }
+
   document.getElementById('saveDocBtn').addEventListener('click', function(){
     var t = ta.value;
     if (!t.trim()){ showWarn("ورڈ فائل بنانے کے لیے پہلے کچھ لکھیں۔"); return; }
     hideWarn();
-    var dir = L().dir;
-    var paras = t.split(/\n+/).map(function(p){
-      return '<p dir="' + dir + '" style="font-size:18pt;line-height:1.8;margin:0 0 12pt 0;">' + escapeHtml(p) + '</p>';
-    }).join("");
-    var docHtml = '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="' + L().gtl + '" dir="' + dir + '"><head><meta charset="utf-8"><title>Suno Article</title></head><body>' + paras + '</body></html>';
-    var blob = new Blob(["\uFEFF" + docHtml], { type: "application/msword;charset=utf-8" });
-    downloadBlob(blob, "suno_article.doc");
-    savedEl.textContent = "Downloads میں محفوظ ہو گیا (.doc) ✓";
+    downloadBlob(makeDocx(t, L().dir === 'rtl'), "suno_article.docx");
+    savedEl.textContent = "Downloads میں محفوظ ہو گیا (.docx) ✓";
     beep(990, 120);
   });
 
@@ -648,12 +682,10 @@ nav button{min-height:64px;font-size:15px;padding:4px}
     beep(990,120);
   });
 
-  var theme = lsGet('ud_hc','') || '0';
-  function applyTheme(){ document.body.classList.toggle('hc', theme !== '0'); document.body.classList.toggle('yb', theme === '2'); }
+  var THEMES = ['ivory','midnight','emerald','rose','contrast'], theme = lsGet('ud_theme','ivory');
+  function applyTheme(){ document.body.setAttribute('data-t', theme); document.getElementById('themeBtn').textContent = '🎨 ' + theme.charAt(0).toUpperCase() + theme.slice(1); }
   applyTheme();
-  document.getElementById('themeBtn').addEventListener('click', function(){
-    theme = String((Number(theme) + 1) % 2); applyTheme(); lsSet('ud_hc', theme); beep(880,100);
-  });
+  document.getElementById('themeBtn').addEventListener('click', function(){ theme = THEMES[(THEMES.indexOf(theme)+1) % THEMES.length]; lsSet('ud_theme', theme); applyTheme(); });
   var clearBtn = document.getElementById('clearBtn'), clearHTML = clearBtn.innerHTML, armed = null;
   function disarm(){ clearTimeout(armed); armed = null; clearBtn.innerHTML = clearHTML; }
   clearBtn.addEventListener('click', function(){
@@ -678,10 +710,40 @@ nav button{min-height:64px;font-size:15px;padding:4px}
 })();
 
 (function(){
-  var sheet = document.getElementById('sheet'), more = document.getElementById('moreBtn');
-  function show(on){ sheet.hidden = !on; more.setAttribute('aria-expanded', on); }
-  more.onclick = function(){ show(sheet.hidden); };
-  ['closeSheet','copyBtn','saveTxtBtn','saveDocBtn'].forEach(function(id){ document.getElementById(id).addEventListener('click', function(){ show(false); }); });
+  function $(i){ return document.getElementById(i); }
+  var ta = $('text'), font = $('writeFont'), pv = $('preview'), page = $('page');
+  function setWrite(v){ document.body.setAttribute('data-font', v); try{ localStorage.setItem('ud_write', v); }catch(e){} }
+  try{ font.value = localStorage.getItem('ud_write') || 'nastaliq'; }catch(e){}
+  setWrite(font.value || 'nastaliq'); font.onchange = function(){ setWrite(font.value); };
+  ta.dir = 'auto';
+  Array.prototype.forEach.call(document.querySelectorAll('.langbtn'), function(b){ b.addEventListener('click', function(){ ta.dir = 'auto'; }); });
+  var F = { ur:"'Noto Nastaliq Urdu',serif;line-height:2.4", ar:"Amiri,serif;line-height:2", en:"Georgia,serif;line-height:1.6" };
+  $('previewBtn').onclick = function(){
+    page.innerHTML = '';
+    ta.value.split('\n').forEach(function(t){
+      var k = scriptOf(t), p = document.createElement('p');
+      p.setAttribute('style', 'margin:0 0 .5em;white-space:pre-wrap;font-size:' + (k === 'ar' ? 24 : 18) + 'px;font-family:' + F[k]);
+      p.dir = k === 'en' ? 'ltr' : 'rtl'; p.textContent = t || ' '; page.appendChild(p);
+    });
+    if ($('sheet')) $('sheet').classList.remove('open');
+    pv.hidden = false;
+  };
+  $('pvClose').onclick = function(){ pv.hidden = true; };
+  $('pvPrint').onclick = function(){ window.print(); };
+  $('pvCopy').onclick = function(){
+    var r = document.createRange(), sel = window.getSelection();
+    r.selectNodeContents(page); sel.removeAllRanges(); sel.addRange(r);
+    var ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+    sel.removeAllRanges(); $('pvCopy').textContent = ok ? '✓ Copied' : 'Select and copy';
+  };
+  $('fbBtn').onclick = function(){
+    if (!ta.value.trim()) return;
+    ta.focus(); ta.select(); var ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+    $('status').textContent = ok ? 'Copied. Paste it into your Facebook post.' : 'Use Copy, then open Facebook.';
+    if (ok) window.open('https://www.facebook.com/', '_blank', 'noopener');
+  };
+  if ($('moreBtn')) $('moreBtn').onclick = function(){ $('sheet').classList.toggle('open'); };
 })();
 </script>
 </body>
