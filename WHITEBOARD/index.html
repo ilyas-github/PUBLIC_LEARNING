@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Whiteboard iPad v2.2 — Calligraphy Pens — Offline</title>
+<title>Whiteboard iPad v2.3 — Oil Paint + Watercolor — Offline</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Whiteboard">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -137,7 +137,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 <body>
 <div id="errorPanel" role="alert"></div>
 <header class="topbar">
-  <div class="brand">🧑‍🏫 Whiteboard<small>iPad v2.2 · Nastaliq · Thuluth · Diwani · offline</small></div>
+  <div class="brand">🧑‍🏫 Whiteboard<small>iPad v2.3 · Oil paint · Watercolor · Calligraphy · offline</small></div>
   <input id="boardName" aria-label="Board name" value="My Whiteboard">
   <span class="saveStatus" id="saveStatus">Ready</span>
   <div class="spacer"></div>
@@ -247,6 +247,26 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
     <button class="btn primary wide" id="startMixBrushBtn">🖌️ Start Paint brush</button>
     <button class="btn wide" id="mixResetBtn">Start again (Blue + Yellow)</button>
   </div>
+
+  <h3>4 · Oil paint &amp; Watercolor</h3>
+  <p><b>🖼️ Oil paint</b> is thick and opaque, with bristle texture; it covers what is
+     underneath and mixes with it like pigment. <b>💧 Watercolor</b> is a transparent
+     wash: colour pools darker at the edges, and each new layer deepens the colour.
+     Brush size stays exact for both.</p>
+  <div class="partsRow">
+    <label for="oilStrengthRange" style="font-weight:750">Oil mixing</label>
+    <input type="range" id="oilStrengthRange" min="10" max="100" value="75">
+    <span class="partsVal" id="oilStrengthVal">75%</span>
+  </div>
+  <div class="partsRow">
+    <label for="waterWetRange" style="font-weight:750">Water wetness</label>
+    <input type="range" id="waterWetRange" min="10" max="90" value="40">
+    <span class="partsVal" id="waterWetVal">40%</span>
+  </div>
+  <div class="mixActions">
+    <button class="btn" id="startOilBtn">🖼️ Start Oil paint</button>
+    <button class="btn" id="startWaterBtn">💧 Start Watercolor</button>
+  </div>
 </aside>
 
 
@@ -322,6 +342,15 @@ function starterProject(){
     {id:uid(),type:"stroke",tool:"callig",script:"thuluth",color:"#172033",width:26,callig:{angle:27,edge:.08,smoothing:.30,taper:.18,follow:0,pressure:0},points:[[430,435,.5],[520,400,.5],[620,405,.5],[710,450,.5],[790,500,.5]]},
     {id:uid(),type:"text",x:70,y:545,w:300,h:55,text:"Diwani الديواني",color:"#0f766e",fontSize:34},
     {id:uid(),type:"stroke",tool:"callig",script:"diwani",color:"#0f766e",width:26,callig:{angle:40,edge:.24,smoothing:.70,taper:.38,follow:.38,pressure:0},points:[[430,585,.5],[520,550,.5],[620,555,.5],[710,600,.5],[790,650,.5]]}
+  ]},
+  {id:uid(),name:"Painting",bg:"#ffffff",pattern:"plain",view:{x:0,y:0,zoom:1},objects:[
+    {id:uid(),type:"text",x:70,y:40,w:980,h:80,text:"🖼️ Oil paint  ·  💧 Watercolor",color:"#172033",fontSize:44},
+    {id:uid(),type:"text",x:70,y:125,w:980,h:95,text:"Select Oil paint or Watercolor in the menu bar, choose a colour and Brush size, and paint.\nOil covers and mixes thickly. Watercolor is a transparent wash — paint layers to deepen it.",color:"#3c465c",fontSize:27},
+    {id:uid(),type:"text",x:70,y:260,w:260,h:55,text:"Oil paint",color:"#2456d6",fontSize:34},
+    {id:uid(),type:"stroke",tool:"oilpaint",color:"#2456d6",width:44,points:[[380,290,.5,"#2456d6"],[520,265,.5,"#2456d6"],[660,285,.5,"#1c778e"],[800,330,.5,"#159947"],[920,300,.5,"#ffd400"]]},
+    {id:uid(),type:"text",x:70,y:430,w:260,h:55,text:"Watercolor",color:"#0891b2",fontSize:34},
+    {id:uid(),type:"stroke",tool:"watercolor",color:"#0891b2",width:52,wet:.4,points:[[380,460,.5,"#0891b2"],[520,435,.5,"#0891b2"],[660,455,.5,"#56b6e8"],[800,500,.5,"#f28bb4"],[920,470,.5,"#f28bb4"]]},
+    {id:uid(),type:"stroke",tool:"watercolor",color:"#2456d6",width:52,wet:.4,points:[[420,540,.5,"#2456d6"],[580,520,.5,"#2456d6"],[740,545,.5,"#7b2d8b"],[900,525,.5,"#7b2d8b"]]}
   ]}]};
 }
 let project=starterProject();
@@ -335,7 +364,7 @@ function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show")
 
 /* ---------- Tools ---------- */
 const TOOLS=[
- ["select","↖","Select"],["pan","✋","Move"],["pen","✏️","Pen"],["mixbrush","🖌️","Paint brush"],null,["nastaliq","ن","Nastaliq pen"],["thuluth","ث","Thuluth pen"],["diwani","د","Diwani pen"],null,["marker","🖊️","Marker"],["highlighter","🖍️","Highlight"],["mixlab","🎨","Mix colors"],["eraser","⌫","Eraser"],null,
+ ["select","↖","Select"],["pan","✋","Move"],["pen","✏️","Pen"],["mixbrush","🖌️","Paint brush"],["oilpaint","🖼️","Oil paint"],["watercolor","💧","Watercolor"],null,["nastaliq","ن","Nastaliq pen"],["thuluth","ث","Thuluth pen"],["diwani","د","Diwani pen"],null,["marker","🖊️","Marker"],["highlighter","🖍️","Highlight"],["mixlab","🎨","Mix colors"],["eraser","⌫","Eraser"],null,
  ["line","╱","Line"],["arrow","➜","Arrow"],["rect","▭","Box"],["ellipse","○","Circle"],["triangle","△","Triangle"],["diamond","◇","Diamond"],null,
  ["text","T","Text"],["sticky","🗒️","Sticky"],["image","🖼️","Image"],["laser","🔴","Pointer"]
 ];
@@ -349,7 +378,7 @@ function buildToolbar(){
     bar.appendChild(b);
   });
 }
-const HINTS={select:"Tap an object to select it. Drag to move; drag its blue corner to resize. Double-click text to edit.",pan:"Drag to move around the board. Pinch or use + / − to zoom.",pen:"Pen draws at exactly the Brush size set above — it never changes by itself.",marker:"Marker draws at exactly the Brush size set above.",highlighter:"Highlighter is transparent, good over text, at exactly the Brush size set above.",eraser:"Drag over an object to erase the whole object. Undo can bring it back.",text:"Tap where the text should start. Urdu and Arabic are detected automatically.",sticky:"Tap to place a sticky note, then type. Double-click it later to edit.",laser:"Pointer leaves a temporary red trail for presenting. It is not saved.",mixbrush:"Paint brush: paint with any colour at exactly the Brush size set above. Where you paint over another colour, the two mix normally — yellow over blue turns green.",pick:"Tap any color on the board to add it to the mixing pot.",nastaliq:"Nastaliq pen: flowing, tapered strokes. Brush size is the nib width — try 24–36. Tap for a rhombic dot.",thuluth:"Thuluth pen: firm, high-contrast strokes, steady nib angle. Brush size is the nib width — try 24–36. Tap for a rhombic dot.",diwani:"Diwani pen: round, flowing curves, the nib turns a little with your wrist. Brush size is the nib width — try 24–36. Tap for a rhombic dot."};
+const HINTS={select:"Tap an object to select it. Drag to move; drag its blue corner to resize. Double-click text to edit.",pan:"Drag to move around the board. Pinch or use + / − to zoom.",pen:"Pen draws at exactly the Brush size set above — it never changes by itself.",marker:"Marker draws at exactly the Brush size set above.",highlighter:"Highlighter is transparent, good over text, at exactly the Brush size set above.",eraser:"Drag over an object to erase the whole object. Undo can bring it back.",text:"Tap where the text should start. Urdu and Arabic are detected automatically.",sticky:"Tap to place a sticky note, then type. Double-click it later to edit.",laser:"Pointer leaves a temporary red trail for presenting. It is not saved.",mixbrush:"Paint brush: paint with any colour at exactly the Brush size set above. Where you paint over another colour, the two mix normally — yellow over blue turns green.",pick:"Tap any color on the board to add it to the mixing pot.",nastaliq:"Nastaliq pen: flowing, tapered strokes. Brush size is the nib width — try 24–36. Tap for a rhombic dot.",thuluth:"Thuluth pen: firm, high-contrast strokes, steady nib angle. Brush size is the nib width — try 24–36. Tap for a rhombic dot.",diwani:"Diwani pen: round, flowing curves, the nib turns a little with your wrist. Brush size is the nib width — try 24–36. Tap for a rhombic dot.",oilpaint:"Oil paint: thick, opaque, textured paint at exactly the Brush size. It covers and mixes with the colour underneath.",watercolor:"Watercolor: transparent wash at exactly the Brush size. Edges pool darker; paint another layer to deepen the colour."};
 function setTool(t){tool=t;canvas.dataset.tool=t;$("hint").textContent=HINTS[t]||"Drag on the board to draw the shape. Hold Shift for a square or circle.";if(typeof CALLIG!=="undefined"&&CALLIG[t]){calligScript=t;renderCalligPanel()}buildToolbar()}
 
 /* ---------- Colours / properties ---------- */
@@ -437,6 +466,10 @@ function drawObject(c,o){
   c.save();
   if(o.type==="stroke"&&o.tool==="callig"){
     drawCalligraphyStroke(c,o);
+  }else if(o.type==="stroke"&&o.tool==="oilpaint"){
+    drawOilStroke(c,o);
+  }else if(o.type==="stroke"&&o.tool==="watercolor"){
+    drawWatercolorStroke(c,o);
   }else if(o.type==="stroke"){
     c.strokeStyle=o.color;c.lineCap=o.tool==="highlighter"?"square":"round";c.lineJoin="round";
     c.globalAlpha=o.tool==="highlighter"?.34:(o.tool==="marker"?.88:1);
@@ -546,7 +579,7 @@ canvas.addEventListener("pointerdown",e=>{
   if(e.pointerType==="pen"&&!pencilSeen){pencilSeen=true;$("pencilOnlyCheck").checked=true;
     setTimeout(()=>toast("Apple Pencil detected: pencil draws, finger moves the board. Untick that option if you want to draw with your finger."),60)}
   canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if($("pencilOnlyCheck").checked&&e.pointerType==="touch"&&["pen","marker","highlighter","mixbrush","nastaliq","thuluth","diwani","eraser","line","arrow","rect","ellipse","triangle","diamond","laser"].includes(tool)){
+  if($("pencilOnlyCheck").checked&&e.pointerType==="touch"&&["pen","marker","highlighter","mixbrush","oilpaint","watercolor","nastaliq","thuluth","diwani","eraser","line","arrow","rect","ellipse","triangle","diamond","laser"].includes(tool)){
     const s=screenPos(e);drag={kind:"pan",sx:s.x,sy:s.y,vx:view().x,vy:view().y};return;
   }
   if(pointers.size===2){const pts=[...pointers.values()];pinch={d:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),cx:(pts[0].x+pts[1].x)/2,cy:(pts[0].y+pts[1].y)/2,view:clone(view())};drag=null;currentObj=null;render();return}
@@ -554,16 +587,18 @@ canvas.addEventListener("pointerdown",e=>{
   const p=worldPos(e);
   if(tool==="pick"){pickColorAt(p);return}
   if(tool==="laser"){laser=[{x:p.x,y:p.y,t:Date.now()}];drag={kind:"laser"};render();return}
-  if(["pen","marker","highlighter","mixbrush","nastaliq","thuluth","diwani"].includes(tool)){
+  if(["pen","marker","highlighter","mixbrush","oilpaint","watercolor","nastaliq","thuluth","diwani"].includes(tool)){
     pushHistory();
     const w=strokeWidth; /* exactly the Brush size set above; for calligraphy, the nib width */
-    const base=tool==="mixbrush"?makeBaseCanvas():null;
-    const firstColor=tool==="mixbrush"?mixedBrushColor(p,base):undefined;
+    const mixesUnder=["mixbrush","oilpaint","watercolor"].includes(tool);
+    const base=mixesUnder?makeBaseCanvas():null;
+    const strength=tool==="oilpaint"?paintSettings.oil:tool==="watercolor"?paintSettings.water:mixStrength;
+    const firstColor=mixesUnder?mixedBrushColor(p,base,strength):undefined;
     const isCallig=!!CALLIG[tool];
     currentObj=isCallig
       ?{id:uid(),type:"stroke",tool:"callig",script:tool,color:color,width:w,
         callig:clone(CALLIG[tool].settings),points:[[p.x,p.y,e.pressure||.5]]}
-      :{id:uid(),type:"stroke",tool:tool,color:color,width:w,points:[[p.x,p.y,e.pressure||.5,firstColor]]};
+      :{id:uid(),type:"stroke",tool:tool,color:color,width:w,wet:tool==="watercolor"?paintSettings.water:undefined,points:[[p.x,p.y,e.pressure||.5,firstColor]]};
     drag={kind:"draw",base:base};render();return;
   }
   if(["line","arrow","rect","ellipse","triangle","diamond"].includes(tool)){
@@ -605,7 +640,7 @@ canvas.addEventListener("pointermove",e=>{
     events.forEach(ev=>{
       const q=worldPos(ev),last=currentObj.points[currentObj.points.length-1];
       if(Math.hypot(q.x-last[0],q.y-last[1])>1.2/view().zoom){
-        const ptColor=currentObj.tool==="mixbrush"?mixedBrushColor(q,drag.base):undefined;
+        const ptColor=["mixbrush","oilpaint","watercolor"].includes(currentObj.tool)?mixedBrushColor(q,drag.base,currentObj.tool==="oilpaint"?paintSettings.oil:currentObj.tool==="watercolor"?paintSettings.water:mixStrength):undefined;
         currentObj.points.push([q.x,q.y,ev.pressure||.5,ptColor]);added=true;
       }
     });
@@ -733,8 +768,8 @@ function renderPages(){
 }
 function renamePage(i){askInput("Rename page","Page name",project.pages[i].name,val=>{if(val.trim()){pushHistory();project.pages[i].name=val.trim();renderPages();scheduleSave()}})}
 function syncPageControls(){$("patternSelect").value=page().pattern||"grid";$("bgInput").value=page().bg||"#ffffff"}
-function syncUIFromProject(){$("boardName").value=project.name||"My Whiteboard";document.title=(project.name||"Whiteboard")+" — Whiteboard iPad v2.2";syncPageControls();renderPages();updateSelectionUI()}
-$("boardName").addEventListener("input",e=>{project.name=e.target.value;document.title=project.name+" — Whiteboard iPad v2.2";scheduleSave()});
+function syncUIFromProject(){$("boardName").value=project.name||"My Whiteboard";document.title=(project.name||"Whiteboard")+" — Whiteboard iPad v2.3";syncPageControls();renderPages();updateSelectionUI()}
+$("boardName").addEventListener("input",e=>{project.name=e.target.value;document.title=project.name+" — Whiteboard iPad v2.3";scheduleSave()});
 
 /* ---------- Selection actions / templates ---------- */
 $("deleteBtn").onclick=deleteSelected;
@@ -742,7 +777,7 @@ function deleteSelected(){const s=selected();if(!s)return;pushHistory();page().o
 $("applyBtn").onclick=()=>{
   const s=selected();if(!s||s.type==="image")return;
   pushHistory();
-  if(!(s.type==="stroke"&&s.tool==="mixbrush"))s.color=color;
+  if(!(s.type==="stroke"&&["mixbrush","oilpaint","watercolor"].includes(s.tool)))s.color=color;
   if(s.type==="sticky"&&["#fff3a3","#ffd6e0","#c7f0d8","#cfe4ff"].includes(color))s.fill=color;
   if(s.width!==undefined)s.width=strokeWidth;
   if(s.type==="text"||s.type==="sticky")s.fontSize=fontSize;
@@ -867,12 +902,13 @@ function askConfirm(title,msg,cb){openModal(title,"<p>"+msg+"</p>","Yes, continu
 function askInput(title,label,value,cb){openModal(title,'<p><label>'+label+'</label></p><input type="text" value="'+String(value).replace(/"/g,"&quot;")+'">',"Save",cb)}
 $("helpBtn").onclick=()=>{
   const storage=(()=>{try{localStorage.setItem("__wb_test","1");localStorage.removeItem("__wb_test");return "available"}catch(e){return "not available"}})();
-  openModal("Whiteboard help — v2.2 Calligraphy Pens",
+  openModal("Whiteboard help — v2.3 Oil Paint + Watercolor",
    "<p><b>Everything works offline.</b> Your board autosaves in this browser on this device. For a permanent backup, or to move a board between PC and phone, use <b>Project</b> to download it and <b>Open</b> to load it again.</p>"+
    '<div class="helpGrid"><span><b>P</b> Pen</span><span><b>V</b> Select</span><span><b>T</b> Text</span><span><b>N</b> Sticky note</span><span><b>E</b> Eraser</span><span><b>Space + drag</b> Move board</span><span><b>Ctrl+Z / Ctrl+Y</b> Undo / redo</span><span><b>Ctrl+D</b> Duplicate</span><span><b>Delete</b> Delete selected</span><span><b>Ctrl+wheel / pinch</b> Zoom</span><span><b>Double-click text</b> Edit it</span><span><b>Paste / drop image</b> Add image</span></div>'+
    "<p><b>iPad:</b> when Apple Pencil is first used, “Pencil draws, finger moves” switches on, so your palm and finger will not make stray marks. PNG, PDF and Project open the iPad share sheet, where you can choose <b>Save to Files</b>. If you opened this from the Files preview and autosave is unavailable, keep a Project backup after each session.</p>"+
    "<p><b>🎨 Color Mixing:</b> tap <b>Mix colors</b> (top) to mix 2 or more colors by parts and see the resultant color — Paint mode mixes like real paint (blue + yellow = green), Light mode mixes like coloured light (red + green = yellow), and Average is the plain screen average (blue + yellow = grey), shown for comparison. The <b>🖌️ Paint brush</b> in the menu bar paints with any colour and mixes on the board itself: paint one color over another and they blend where they meet. <b>Brush size</b> is exact for Pen, Paint brush, Marker and Highlighter, and stays as you set it until you change it — selecting something never changes your colour or size. To recolour something already drawn, select it and tap <b>Apply to selected</b>.</p>"+
    "<p><b>🖋️ Calligraphy pens:</b> <b>Nastaliq</b> (flowing, tapered), <b>Thuluth</b> (firm, high contrast) and <b>Diwani</b> (round, flowing) are in the menu bar. Each is a broad-edge qalam nib: thick and thin come from the direction you move, and Brush size is the exact nib width (try 24–36). Tap once for a rhombic dot. Open <b>Calligraphy</b> at the top to fine-tune nib angle, edge, smoothing, taper and wrist turn for each pen, with a live preview.</p>"+
+   "<p><b>🖼️ Oil paint</b> is thick, opaque and textured, covering and mixing with the colour underneath. <b>💧 Watercolor</b> is a transparent wash with darker pooled edges; layers deepen the colour. Both draw at exactly the Brush size, and their mixing/wetness sliders are in <b>🎨 Mix colors</b>, section 4.</p>"+
    "<p>Urdu and Arabic text is detected and shown right-to-left. On a phone, use the tool row at the bottom; two fingers move and zoom the board.</p>"+
    "<p style='color:#667085;font-size:13px'>Check: opened as <b>"+location.protocol+"</b> · autosave storage <b>"+storage+"</b> · touch points <b>"+(navigator.maxTouchPoints||0)+"</b>. If autosave says “not available”, keep Project backups.</p>",
    "Close",null,false);
@@ -895,7 +931,7 @@ document.addEventListener("keydown",e=>{
   if(k==="delete"||k==="backspace"){deleteSelected();return}
   if(k==="escape"&&$("mixPanel").classList.contains("open")){closeMixPanel();return}
   if(k==="escape"&&$("calligPanel").classList.contains("open")){closeCalligPanel();return}
-  const map={v:"select",p:"pen",b:"mixbrush",m:"marker",h:"highlighter",e:"eraser",t:"text",n:"sticky",l:"laser",x:"mixbrush"};
+  const map={v:"select",p:"pen",b:"mixbrush",o:"oilpaint",w:"watercolor",m:"marker",h:"highlighter",e:"eraser",t:"text",n:"sticky",l:"laser",x:"mixbrush"};
   if(map[k])setTool(map[k]);
   if(k==="+"||k==="=")zoomAt(cssW/2,cssH/2,view().zoom*1.2);
   if(k==="-")zoomAt(cssW/2,cssH/2,view().zoom/1.2);
@@ -1204,14 +1240,15 @@ function colorDistance(a,b){
   const x=hexToRgb(a),y=hexToRgb(b);
   return Math.max(Math.abs(x[0]-y[0]),Math.abs(x[1]-y[1]),Math.abs(x[2]-y[2]))*255;
 }
-function mixedBrushColor(p,base){
+function mixedBrushColor(p,base,strength){
+  if(strength==null)strength=mixStrength;
   if(!base)return color;
   const under=sampleBaseColor(base,p);
   /* blank board (the page background) is not paint: lay the color down full */
   if(colorDistance(under,page().bg||"#ffffff")<14)return color;
   if(colorDistance(under,color)<12)return color;
   return mixColors(
-    [{color:under,parts:1-mixStrength},{color:color,parts:mixStrength}],"paint");
+    [{color:under,parts:1-strength},{color:color,parts:strength}],"paint");
 }
 function pickColorAt(p){
   const picked=sampleBaseColor(makeBaseCanvas(),p);
@@ -1465,10 +1502,148 @@ $("calPracticeBtn").onclick=()=>{
   toast(pen.name+" practice page added — blue line is the baseline, dots measure the alif");
 };
 
+
+/* ============================================================
+   OIL PAINT + WATERCOLOR
+   Oil: opaque impasto — a solid body of paint, bristle streaks in
+   lighter/darker shades of the mixed colour, and a light/shadow edge.
+   Watercolor: transparent washes — a pale body, darker pigment pooled
+   at the edges, and granulation speckle; layers deepen the colour.
+   Both draw at exactly the Brush size. Texture is seeded by the
+   stroke id, so a stroke looks identical on every redraw and export.
+   ============================================================ */
+let paintSettings={oil:.75,water:.40};
+try{
+  const saved=JSON.parse(localStorage.getItem("ilyas-whiteboard-paint-v1")||"null");
+  if(saved){if(typeof saved.oil==="number")paintSettings.oil=clamp(saved.oil,.1,1);
+            if(typeof saved.water==="number")paintSettings.water=clamp(saved.water,.1,.9)}
+}catch(e){}
+function savePaintSettings(){
+  try{localStorage.setItem("ilyas-whiteboard-paint-v1",JSON.stringify(paintSettings))}catch(e){}
+}
+function shadeColor(hex,factor){
+  /* factor < 1 darkens toward black, > 1 tints toward white */
+  const rgb=hexToRgb(hex);
+  return rgbToHex(rgb.map(v=>factor<=1?v*factor:v+(1-v)*(factor-1)));
+}
+function seededRand(seedText){
+  let h=2166136261;
+  const s=String(seedText||"stroke");
+  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+  return function(){
+    h=Math.imul(h^h>>>15,2246822519);h^=h>>>13;
+    return ((h>>>0)%100000)/100000;
+  };
+}
+function offsetPoints(pts,frac,W){
+  return pts.map((p,i)=>{
+    const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
+    let dx=b[0]-a[0],dy=b[1]-a[1];const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
+    return[p[0]-dy*frac*W,p[1]+dx*frac*W,p[3]];
+  });
+}
+function strokeLayer(c,pts,width,alpha,colorOf){
+  c.save();c.globalAlpha=alpha;c.lineCap="round";c.lineJoin="round";c.lineWidth=Math.max(.6,width);
+  if(pts.length===1){
+    c.fillStyle=colorOf(pts[0],0);c.beginPath();
+    c.arc(pts[0][0],pts[0][1],Math.max(.6,width/2),0,7);c.fill();c.restore();return;
+  }
+  /* Draw each run of similar colour as ONE path, so transparent layers
+     do not double-darken at every joint (no banding in washes). */
+  const quantize=hex=>hexToRgb(hex).map(v=>Math.round(v*10)).join(",");
+  let runStart=1,runColor=colorOf(pts[1],1),runKey=quantize(runColor);
+  for(let i=2;i<=pts.length;i++){
+    const last=i===pts.length;
+    const col=last?runColor:colorOf(pts[i],i),key=last?runKey:quantize(col);
+    if(last||key!==runKey){
+      const endSeg=last?i-1:i-1;
+      c.strokeStyle=runColor;c.beginPath();
+      c.moveTo(pts[runStart-1][0],pts[runStart-1][1]);
+      for(let j=runStart;j<=endSeg;j++)c.lineTo(pts[j][0],pts[j][1]);
+      c.stroke();
+      runStart=i;runColor=col;runKey=key;
+    }
+  }
+  c.restore();
+}
+function drawOilStroke(c,o){
+  const W=o.width||24,pts=o.points,col=p=>p[3]||o.color;
+  c.save();
+  /* solid opaque body of paint, colour already mixed underneath */
+  strokeLayer(c,pts,W,1,col);
+  if(pts.length>1){
+    const rand=seededRand(o.id);
+    /* bristle streaks: strands across the brush, light and dark */
+    const strands=clamp(Math.round(W/4),5,11);
+    for(let sIdx=0;sIdx<strands;sIdx++){
+      const frac=strands===1?0:-.40+.80*sIdx/(strands-1);
+      const shade=.80+rand()*.42,alpha=.14+rand()*.20;
+      strokeLayer(c,offsetPoints(pts,frac,W),Math.max(1,W*.10),alpha,
+        p=>shadeColor(col(p),shade));
+    }
+    /* impasto light from the top-left, shadow at the lower edge */
+    strokeLayer(c,offsetPoints(pts,-.30,W),Math.max(1,W*.16),.13,() => "#ffffff");
+    strokeLayer(c,offsetPoints(pts,.34,W),Math.max(1,W*.14),.10,() => "#000000");
+  }else{
+    const p=pts[0];
+    c.globalAlpha=.16;c.strokeStyle="#ffffff";c.lineWidth=Math.max(1,W*.14);
+    c.beginPath();c.arc(p[0]-W*.10,p[1]-W*.10,W*.30,Math.PI*.9,Math.PI*1.7);c.stroke();
+  }
+  c.restore();
+}
+function drawWatercolorStroke(c,o){
+  const W=o.width||24,pts=o.points,col=p=>p[3]||o.color;
+  const wet=o.wet==null?.40:o.wet;
+  c.save();
+  /* wash body: transparent, so the board and earlier layers show through */
+  strokeLayer(c,pts,W,.16+wet*.22,p=>shadeColor(col(p),.86));       /* pooled edge */
+  strokeLayer(c,pts,W*.86,.14+wet*.30,col);                          /* main wash */
+  strokeLayer(c,pts,W*.56,.10+wet*.16,p=>shadeColor(col(p),1.22));  /* pale centre */
+  if(pts.length>1){
+    /* darker pigment line where the wash edge dried */
+    [-.46,.46].forEach(frac=>{
+      strokeLayer(c,offsetPoints(pts,frac,W),Math.max(1,W*.045),.20+wet*.18,
+        p=>shadeColor(col(p),.72));
+    });
+    /* granulation: pigment speckle settling in the paper, seeded per stroke */
+    const rand=seededRand(o.id),speckles=clamp(Math.round(pts.length*1.6),24,260);
+    c.fillStyle=shadeColor(col(pts[0]),.70);
+    for(let i=0;i<speckles;i++){
+      const t=rand()*(pts.length-1),idx=Math.floor(t),fr=t-idx;
+      const a=pts[idx],b=pts[Math.min(pts.length-1,idx+1)];
+      const x=a[0]+(b[0]-a[0])*fr+(rand()-.5)*W*.8;
+      const y=a[1]+(b[1]-a[1])*fr+(rand()-.5)*W*.8;
+      c.globalAlpha=.05+rand()*.11;
+      c.beginPath();c.arc(x,y,.8+rand()*1.8,0,7);c.fill();
+    }
+    c.globalAlpha=1;
+  }
+  c.restore();
+}
+function syncPaintSliders(){
+  const oil=$("oilStrengthRange"),water=$("waterWetRange");
+  if(oil){oil.value=Math.round(paintSettings.oil*100);
+    $("oilStrengthVal").textContent=oil.value+"%"}
+  if(water){water.value=Math.round(paintSettings.water*100);
+    $("waterWetVal").textContent=water.value+"%"}
+}
+$("oilStrengthRange").addEventListener("input",e=>{
+  paintSettings.oil=(+e.target.value)/100;
+  $("oilStrengthVal").textContent=e.target.value+"%";savePaintSettings();
+});
+$("waterWetRange").addEventListener("input",e=>{
+  paintSettings.water=(+e.target.value)/100;
+  $("waterWetVal").textContent=e.target.value+"%";savePaintSettings();
+});
+$("startOilBtn").onclick=()=>{closeMixPanel();setTool("oilpaint");
+  toast("Oil paint ready — thick, opaque, mixes underneath")};
+$("startWaterBtn").onclick=()=>{closeMixPanel();setTool("watercolor");
+  toast("Watercolor ready — transparent wash, layers deepen it")};
+
 /* ---------- Start ---------- */
 (function init(){
   const hadSaved=loadSaved();
-  buildToolbar();buildSwatches();syncUIFromProject();updateUndo();setBrushSize(strokeWidth);resize();render();renderMixLab();renderCalligPanel();
+  buildToolbar();buildSwatches();syncUIFromProject();updateUndo();setBrushSize(strokeWidth);resize();render();renderMixLab();renderCalligPanel();syncPaintSliders();
   $("saveStatus").textContent=hadSaved?"Restored your saved board":"Ready · autosaves on this device";
   let storageOK=true;try{localStorage.setItem("__wb_test","1");localStorage.removeItem("__wb_test")}catch(e){storageOK=false}
   if(!storageOK)showError("Autosave storage is not available in the way this file was opened on iPad. The board still works; use Save project before closing.");
