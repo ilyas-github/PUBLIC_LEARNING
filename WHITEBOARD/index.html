@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Whiteboard iPad v2.0 — Color Mixing — Offline</title>
+<title>Whiteboard iPad v2.1 — Paint Brush + Color Mixing — Offline</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Whiteboard">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -106,6 +106,10 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .mixActions .wide{grid-column:1/-1}
 #tintStrip{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:6px}
 #tintStrip button{height:44px;border-radius:9px;border:1px solid var(--line);padding:0}
+
+#brushPreviewWrap{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#brushPreview{border-radius:50%;background:#172033;border:1px solid #cbd5e1;display:block}
+.sizeStep{width:42px;height:42px;border-radius:11px;border:1px solid var(--line);background:#fff;font-size:21px;font-weight:800;flex:none;padding:0}
 .mixBtnTop{background:linear-gradient(90deg,#e8261a,#f5821f,#ffd400,#159947,#2456d6,#7b2d8b);color:#fff;border:0;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 @media print{.topbar,.props,.toolbar,.pagesBar,.zoomBar,.hint{display:none!important}main{display:block}.stageWrap{height:100vh}}
 </style>
@@ -113,7 +117,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 <body>
 <div id="errorPanel" role="alert"></div>
 <header class="topbar">
-  <div class="brand">🧑‍🏫 Whiteboard<small>iPad v2.0 · Color Mixing · fully offline</small></div>
+  <div class="brand">🧑‍🏫 Whiteboard<small>iPad v2.1 · Paint Brush · fixed pen size · offline</small></div>
   <input id="boardName" aria-label="Board name" value="My Whiteboard">
   <span class="saveStatus" id="saveStatus">Ready</span>
   <div class="spacer"></div>
@@ -129,7 +133,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 <section class="props" aria-label="Drawing settings">
   <button class="btn mixBtnTop" id="mixOpenBtn" title="Mix 2 or more colors and see the resultant color">🎨 Mix colors</button>
   <div class="propGroup"><label>Colour</label><div class="swatches" id="swatches"></div><input type="color" id="colorInput" value="#172033" title="Custom colour"></div>
-  <div class="propGroup"><label for="widthRange">Thickness</label><input type="range" id="widthRange" min="1" max="40" value="4"><span class="valueBadge" id="widthVal">4</span></div>
+  <div class="propGroup"><label for="widthRange">Brush size</label><button class="sizeStep" id="widthMinus" title="Smaller brush" aria-label="Smaller brush">−</button><input type="range" id="widthRange" min="1" max="40" step="1" value="4" title="Brush size — stays exactly as set until you change it"><button class="sizeStep" id="widthPlus" title="Bigger brush" aria-label="Bigger brush">+</button><span class="valueBadge" id="widthVal">4</span><span id="brushPreviewWrap" title="Actual brush size"><span id="brushPreview"></span></span></div>
   <div class="propGroup"><label for="fontRange">Text size</label><input type="range" id="fontRange" min="14" max="96" value="34"><span class="valueBadge" id="fontVal">34</span></div>
   <label class="check"><input type="checkbox" id="fillCheck"> Fill shape</label>
   <label class="check"><input type="checkbox" id="dashCheck"> Dashed</label>
@@ -144,6 +148,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   <div class="propGroup">
     <button class="btn" id="openBtn2">📂 Open project</button>
     <button class="btn" id="saveProjectBtn2">💾 Save project</button>
+    <button class="btn" id="applyBtn" disabled title="Apply the current colour, brush size and text size to the selected object">Apply to selected</button>
     <button class="btn" id="duplicateBtn" disabled>Duplicate</button>
     <button class="btn" id="frontBtn" disabled>To front</button>
     <button class="btn danger" id="deleteBtn" disabled>Delete</button>
@@ -210,7 +215,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   <div id="tintStrip"></div>
 
   <h3>3 · Mix on the board</h3>
-  <p>Choose a pen color, then paint <b>over</b> another color with the Mix brush.
+  <p>Choose a colour and a brush size, then paint <b>over</b> another color with the 🖌️ Paint brush.
      Where the two meet, they mix — paint yellow over blue and it turns green.</p>
   <div class="partsRow">
     <label for="mixStrengthRange" style="font-weight:750">New paint</label>
@@ -218,7 +223,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
     <span class="partsVal" id="mixStrengthVal">50%</span>
   </div>
   <div class="mixActions">
-    <button class="btn primary wide" id="startMixBrushBtn">🌀 Start Mix brush</button>
+    <button class="btn primary wide" id="startMixBrushBtn">🖌️ Start Paint brush</button>
     <button class="btn wide" id="mixResetBtn">Start again (Blue + Yellow)</button>
   </div>
 </aside>
@@ -258,7 +263,7 @@ function starterProject(){
     {id:uid(),type:"text",x:90,y:325,w:180,h:45,text:"Blue",color:"#172033",fontSize:28},
     {id:uid(),type:"text",x:330,y:325,w:180,h:45,text:"Yellow",color:"#172033",fontSize:28},
     {id:uid(),type:"text",x:590,y:345,w:180,h:45,text:"Green",color:"#159947",fontSize:32},
-    {id:uid(),type:"text",x:70,y:430,w:980,h:150,text:"Tap 🎨 Mix colors at the top, add 2 or more colors, and change their parts.\nOr choose the 🌀 Mix brush and paint one color over another on this page.",color:"#3c465c",fontSize:29}
+    {id:uid(),type:"text",x:70,y:430,w:980,h:150,text:"Tap 🎨 Mix colors at the top, add 2 or more colors, and change their parts.\nOr choose the 🖌️ Paint brush and paint one color over another on this page.",color:"#3c465c",fontSize:29}
   ]}]};
 }
 let project=starterProject();
@@ -272,7 +277,7 @@ function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show")
 
 /* ---------- Tools ---------- */
 const TOOLS=[
- ["select","↖","Select"],["pan","✋","Move"],["pen","✏️","Pen"],["marker","🖊️","Marker"],["highlighter","🖍️","Highlight"],["mixbrush","🌀","Mix brush"],["mixlab","🎨","Mix colors"],["eraser","⌫","Eraser"],null,
+ ["select","↖","Select"],["pan","✋","Move"],["pen","✏️","Pen"],["mixbrush","🖌️","Paint brush"],["marker","🖊️","Marker"],["highlighter","🖍️","Highlight"],["mixlab","🎨","Mix colors"],["eraser","⌫","Eraser"],null,
  ["line","╱","Line"],["arrow","➜","Arrow"],["rect","▭","Box"],["ellipse","○","Circle"],["triangle","△","Triangle"],["diamond","◇","Diamond"],null,
  ["text","T","Text"],["sticky","🗒️","Sticky"],["image","🖼️","Image"],["laser","🔴","Pointer"]
 ];
@@ -286,7 +291,7 @@ function buildToolbar(){
     bar.appendChild(b);
   });
 }
-const HINTS={select:"Tap an object to select it. Drag to move; drag its blue corner to resize. Double-click text to edit.",pan:"Drag to move around the board. Pinch or use + / − to zoom.",pen:"Draw freely. Hold Shift with shapes for squares, circles and straight angles.",marker:"Marker gives a bold, smooth line.",highlighter:"Highlighter is transparent, good over text.",eraser:"Drag over an object to erase the whole object. Undo can bring it back.",text:"Tap where the text should start. Urdu and Arabic are detected automatically.",sticky:"Tap to place a sticky note, then type. Double-click it later to edit.",laser:"Pointer leaves a temporary red trail for presenting. It is not saved.",mixbrush:"Mix brush: paint over another color and the two mix where they meet — yellow over blue turns green. Tap 🎨 Mix colors to set the strength.",pick:"Tap any color on the board to add it to the mixing pot."};
+const HINTS={select:"Tap an object to select it. Drag to move; drag its blue corner to resize. Double-click text to edit.",pan:"Drag to move around the board. Pinch or use + / − to zoom.",pen:"Pen draws at exactly the Brush size set above — it never changes by itself.",marker:"Marker draws at exactly the Brush size set above.",highlighter:"Highlighter is transparent, good over text, at exactly the Brush size set above.",eraser:"Drag over an object to erase the whole object. Undo can bring it back.",text:"Tap where the text should start. Urdu and Arabic are detected automatically.",sticky:"Tap to place a sticky note, then type. Double-click it later to edit.",laser:"Pointer leaves a temporary red trail for presenting. It is not saved.",mixbrush:"Paint brush: paint with any colour at exactly the Brush size set above. Where you paint over another colour, the two mix normally — yellow over blue turns green.",pick:"Tap any color on the board to add it to the mixing pot."};
 function setTool(t){tool=t;canvas.dataset.tool=t;$("hint").textContent=HINTS[t]||"Drag on the board to draw the shape. Hold Shift for a square or circle.";buildToolbar()}
 
 /* ---------- Colours / properties ---------- */
@@ -298,13 +303,24 @@ function buildSwatches(){
   PALETTE.forEach(c=>{const b=document.createElement("button");b.className="swatch"+(color.toLowerCase()===c?" active":"");b.style.background=c;b.title=c;b.setAttribute("aria-label","Colour "+c);
     b.title=(typeof colorName==="function"?colorName(c)+" ":"")+c;b.onclick=()=>setColor(c);box.appendChild(b)});
 }
-function setColor(c){color=c;$("colorInput").value=c;buildSwatches();const s=selected();if(s&&s.type!=="image"&&!(s.type==="stroke"&&s.tool==="mixbrush")){pushHistory();s.color=c;if(s.type==="sticky"&&["#fff3a3","#ffd6e0","#c7f0d8","#cfe4ff"].includes(c))s.fill=c;changed()}}
+/* Colour, brush size and text size are brush settings: they control the
+   NEXT stroke/text and stay exactly as set until the user changes them.
+   They never rewrite themselves from a selected object, and changing them
+   never recolours/resizes something already drawn (see Apply to selected). */
+function setColor(c){color=c;$("colorInput").value=c;buildSwatches();updateBrushPreview()}
 $("colorInput").addEventListener("input",e=>setColor(e.target.value));
-$("widthRange").addEventListener("input",e=>{strokeWidth=+e.target.value;$("widthVal").textContent=strokeWidth;const s=selected();if(s&&s.width!==undefined){s.width=strokeWidth;changed(false)}});
-$("widthRange").addEventListener("pointerdown",()=>pushHistory());$("widthRange").addEventListener("change",()=>pushHistorySoon());
-$("fontRange").addEventListener("input",e=>{fontSize=+e.target.value;$("fontVal").textContent=fontSize;const s=selected();if(s&&(s.type==="text"||s.type==="sticky")){s.fontSize=fontSize;changed(false)}});
-$("fontRange").addEventListener("pointerdown",()=>pushHistory());$("fontRange").addEventListener("change",()=>pushHistorySoon());
-let historySoonTimer=null;function pushHistorySoon(){clearTimeout(historySoonTimer);historySoonTimer=setTimeout(()=>{scheduleSave()},250)}
+function updateBrushPreview(){
+  const d=clamp(strokeWidth,3,40),p=$("brushPreview");
+  if(p){p.style.width=d+"px";p.style.height=d+"px";p.style.background=color}
+}
+function setBrushSize(v){
+  strokeWidth=clamp(Math.round(v)||1,1,40);
+  $("widthRange").value=strokeWidth;$("widthVal").textContent=String(strokeWidth);updateBrushPreview();
+}
+$("widthRange").addEventListener("input",e=>setBrushSize(+e.target.value));
+$("widthMinus").onclick=()=>setBrushSize(strokeWidth-1);
+$("widthPlus").onclick=()=>setBrushSize(strokeWidth+1);
+$("fontRange").addEventListener("input",e=>{fontSize=+e.target.value;$("fontVal").textContent=fontSize});
 $("patternSelect").addEventListener("change",e=>{pushHistory();page().pattern=e.target.value;changed()});
 $("bgInput").addEventListener("input",e=>{page().bg=e.target.value;render();scheduleSave()});
 
@@ -369,7 +385,7 @@ function drawObject(c,o){
     else for(let i=1;i<pts.length;i++){
       const p0=pts[i-1],p1=pts[i],pressure=p1[2]||.5;
       if(o.tool==="mixbrush")c.strokeStyle=p1[3]||o.color;
-      c.lineWidth=Math.max(.6,o.width*(o.tool==="pen"?(.55+pressure):1));
+      c.lineWidth=Math.max(.6,o.width); /* exact brush size: Pencil pressure never changes it */
       c.beginPath();c.moveTo(p0[0],p0[1]);
       const mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2;c.quadraticCurveTo(p0[0],p0[1],mx,my);c.lineTo(p1[0],p1[1]);c.stroke();
     }
@@ -458,10 +474,9 @@ function hitObject(p){
   return null;
 }
 function updateSelectionUI(){
-  const s=selected();["duplicateBtn","frontBtn","deleteBtn"].forEach(id=>$(id).disabled=!s);
-  if(s){if(s.color){color=s.color;$("colorInput").value=s.color;buildSwatches()}
-    if(s.width){strokeWidth=s.width;$("widthRange").value=s.width;$("widthVal").textContent=s.width}
-    if(s.fontSize){fontSize=s.fontSize;$("fontRange").value=s.fontSize;$("fontVal").textContent=s.fontSize}}
+  /* Deliberately does NOT copy the selected object's colour/size into the
+     brush settings: the brush size/colour stay as the user set them. */
+  const s=selected();["applyBtn","duplicateBtn","frontBtn","deleteBtn"].forEach(id=>$(id).disabled=!s);
 }
 
 /* ---------- Pointer interaction ---------- */
@@ -481,7 +496,7 @@ canvas.addEventListener("pointerdown",e=>{
   if(tool==="laser"){laser=[{x:p.x,y:p.y,t:Date.now()}];drag={kind:"laser"};render();return}
   if(["pen","marker","highlighter","mixbrush"].includes(tool)){
     pushHistory();
-    const w=tool==="highlighter"?Math.max(14,strokeWidth*4):tool==="marker"?Math.max(6,strokeWidth*1.7):tool==="mixbrush"?Math.max(16,strokeWidth*4):strokeWidth;
+    const w=strokeWidth; /* Pen, Paint brush, Marker, Highlighter: exactly the Brush size set above */
     const base=tool==="mixbrush"?makeBaseCanvas():null;
     const firstColor=tool==="mixbrush"?mixedBrushColor(p,base):undefined;
     currentObj={id:uid(),type:"stroke",tool:tool,color:color,width:w,points:[[p.x,p.y,e.pressure||.5,firstColor]]};
@@ -645,12 +660,21 @@ function renderPages(){
 }
 function renamePage(i){askInput("Rename page","Page name",project.pages[i].name,val=>{if(val.trim()){pushHistory();project.pages[i].name=val.trim();renderPages();scheduleSave()}})}
 function syncPageControls(){$("patternSelect").value=page().pattern||"grid";$("bgInput").value=page().bg||"#ffffff"}
-function syncUIFromProject(){$("boardName").value=project.name||"My Whiteboard";document.title=(project.name||"Whiteboard")+" — Whiteboard iPad v2.0";syncPageControls();renderPages();updateSelectionUI()}
-$("boardName").addEventListener("input",e=>{project.name=e.target.value;document.title=project.name+" — Whiteboard iPad v2.0";scheduleSave()});
+function syncUIFromProject(){$("boardName").value=project.name||"My Whiteboard";document.title=(project.name||"Whiteboard")+" — Whiteboard iPad v2.1";syncPageControls();renderPages();updateSelectionUI()}
+$("boardName").addEventListener("input",e=>{project.name=e.target.value;document.title=project.name+" — Whiteboard iPad v2.1";scheduleSave()});
 
 /* ---------- Selection actions / templates ---------- */
 $("deleteBtn").onclick=deleteSelected;
 function deleteSelected(){const s=selected();if(!s)return;pushHistory();page().objects=page().objects.filter(o=>o.id!==s.id);selectedId=null;changed();toast("Deleted — Undo can restore it")}
+$("applyBtn").onclick=()=>{
+  const s=selected();if(!s||s.type==="image")return;
+  pushHistory();
+  if(!(s.type==="stroke"&&s.tool==="mixbrush"))s.color=color;
+  if(s.type==="sticky"&&["#fff3a3","#ffd6e0","#c7f0d8","#cfe4ff"].includes(color))s.fill=color;
+  if(s.width!==undefined)s.width=strokeWidth;
+  if(s.type==="text"||s.type==="sticky")s.fontSize=fontSize;
+  changed();toast("Applied your colour and size to the selected object");
+};
 $("duplicateBtn").onclick=duplicateSelected;
 function duplicateSelected(){const s=selected();if(!s)return;pushHistory();const c=clone(s);c.id=uid();
   if(c.type==="stroke")c.points=c.points.map(p=>[p[0]+28,p[1]+28,p[2],p[3]]);else{c.x+=28;c.y+=28}
@@ -770,11 +794,11 @@ function askConfirm(title,msg,cb){openModal(title,"<p>"+msg+"</p>","Yes, continu
 function askInput(title,label,value,cb){openModal(title,'<p><label>'+label+'</label></p><input type="text" value="'+String(value).replace(/"/g,"&quot;")+'">',"Save",cb)}
 $("helpBtn").onclick=()=>{
   const storage=(()=>{try{localStorage.setItem("__wb_test","1");localStorage.removeItem("__wb_test");return "available"}catch(e){return "not available"}})();
-  openModal("Whiteboard help — v2.0 Color Mixing",
+  openModal("Whiteboard help — v2.1 Paint Brush",
    "<p><b>Everything works offline.</b> Your board autosaves in this browser on this device. For a permanent backup, or to move a board between PC and phone, use <b>Project</b> to download it and <b>Open</b> to load it again.</p>"+
    '<div class="helpGrid"><span><b>P</b> Pen</span><span><b>V</b> Select</span><span><b>T</b> Text</span><span><b>N</b> Sticky note</span><span><b>E</b> Eraser</span><span><b>Space + drag</b> Move board</span><span><b>Ctrl+Z / Ctrl+Y</b> Undo / redo</span><span><b>Ctrl+D</b> Duplicate</span><span><b>Delete</b> Delete selected</span><span><b>Ctrl+wheel / pinch</b> Zoom</span><span><b>Double-click text</b> Edit it</span><span><b>Paste / drop image</b> Add image</span></div>'+
    "<p><b>iPad:</b> when Apple Pencil is first used, “Pencil draws, finger moves” switches on, so your palm and finger will not make stray marks. PNG, PDF and Project open the iPad share sheet, where you can choose <b>Save to Files</b>. If you opened this from the Files preview and autosave is unavailable, keep a Project backup after each session.</p>"+
-   "<p><b>🎨 Color Mixing:</b> tap <b>Mix colors</b> (top) to mix 2 or more colors by parts and see the resultant color — Paint mode mixes like real paint (blue + yellow = green), Light mode mixes like coloured light (red + green = yellow), and Average is the plain screen average (blue + yellow = grey), shown for comparison. The <b>🌀 Mix brush</b> mixes on the board itself: paint one color over another and they blend where they meet.</p>"+
+   "<p><b>🎨 Color Mixing:</b> tap <b>Mix colors</b> (top) to mix 2 or more colors by parts and see the resultant color — Paint mode mixes like real paint (blue + yellow = green), Light mode mixes like coloured light (red + green = yellow), and Average is the plain screen average (blue + yellow = grey), shown for comparison. The <b>🖌️ Paint brush</b> in the menu bar paints with any colour and mixes on the board itself: paint one color over another and they blend where they meet. <b>Brush size</b> is exact for Pen, Paint brush, Marker and Highlighter, and stays as you set it until you change it — selecting something never changes your colour or size. To recolour something already drawn, select it and tap <b>Apply to selected</b>.</p>"+
    "<p>Urdu and Arabic text is detected and shown right-to-left. On a phone, use the tool row at the bottom; two fingers move and zoom the board.</p>"+
    "<p style='color:#667085;font-size:13px'>Check: opened as <b>"+location.protocol+"</b> · autosave storage <b>"+storage+"</b> · touch points <b>"+(navigator.maxTouchPoints||0)+"</b>. If autosave says “not available”, keep Project backups.</p>",
    "Close",null,false);
@@ -796,7 +820,7 @@ document.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&k==="s"){e.preventDefault();scheduleSave();toast("Saved on this device");return}
   if(k==="delete"||k==="backspace"){deleteSelected();return}
   if(k==="escape"&&$("mixPanel").classList.contains("open")){closeMixPanel();return}
-  const map={v:"select",p:"pen",m:"marker",h:"highlighter",e:"eraser",t:"text",n:"sticky",l:"laser",x:"mixbrush"};
+  const map={v:"select",p:"pen",b:"mixbrush",m:"marker",h:"highlighter",e:"eraser",t:"text",n:"sticky",l:"laser",x:"mixbrush"};
   if(map[k])setTool(map[k]);
   if(k==="+"||k==="=")zoomAt(cssW/2,cssH/2,view().zoom*1.2);
   if(k==="-")zoomAt(cssW/2,cssH/2,view().zoom/1.2);
@@ -1039,7 +1063,7 @@ $("pickBoardBtn").onclick=()=>{
 };
 $("useResultBtn").onclick=()=>{
   const r=mixResult();setColor(r);
-  toast(colorName(r)+" "+r.toUpperCase()+" is now your pen color — draw with Pen or Mix brush");
+  toast(colorName(r)+" "+r.toUpperCase()+" is now your colour — draw with Pen or Paint brush");
 };
 $("addPaletteBtn").onclick=()=>{
   const r=mixResult();
@@ -1057,7 +1081,7 @@ $("mixStrengthRange").addEventListener("input",e=>{
   mixStrength=(+e.target.value)/100;$("mixStrengthVal").textContent=e.target.value+"%";
 });
 $("startMixBrushBtn").onclick=()=>{closeMixPanel();setTool("mixbrush");
-  toast("Mix brush ready: paint over another color and watch them mix")};
+  toast("Paint brush ready: paint over another color and watch them mix")};
 function putSwatchesOnBoard(){
   pushHistory();
   const v=view(),cx=(cssW/2-v.x)/v.zoom,cy=(cssH/2-v.y)/v.zoom;
@@ -1124,7 +1148,7 @@ function pickColorAt(p){
 /* ---------- Start ---------- */
 (function init(){
   const hadSaved=loadSaved();
-  buildToolbar();buildSwatches();syncUIFromProject();updateUndo();resize();render();renderMixLab();
+  buildToolbar();buildSwatches();syncUIFromProject();updateUndo();setBrushSize(strokeWidth);resize();render();renderMixLab();
   $("saveStatus").textContent=hadSaved?"Restored your saved board":"Ready · autosaves on this device";
   let storageOK=true;try{localStorage.setItem("__wb_test","1");localStorage.removeItem("__wb_test")}catch(e){storageOK=false}
   if(!storageOK)showError("Autosave storage is not available in the way this file was opened on iPad. The board still works; use Save project before closing.");
