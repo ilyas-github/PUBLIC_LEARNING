@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Whiteboard iPad v2.1 — Paint Brush + Color Mixing — Offline</title>
+<title>Whiteboard iPad v2.2 — Calligraphy Pens — Offline</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Whiteboard">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -111,13 +111,33 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 #brushPreview{border-radius:50%;background:#172033;border:1px solid #cbd5e1;display:block}
 .sizeStep{width:42px;height:42px;border-radius:11px;border:1px solid var(--line);background:#fff;font-size:21px;font-weight:800;flex:none;padding:0}
 .mixBtnTop{background:linear-gradient(90deg,#e8261a,#f5821f,#ffd400,#159947,#2456d6,#7b2d8b);color:#fff;border:0;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+
+/* ---- Calligraphy panel ---- */
+#calligPanel{position:fixed;top:0;right:0;bottom:0;width:min(440px,96vw);background:#fff;z-index:91;box-shadow:-10px 0 34px rgba(15,23,42,.28);transform:translateX(106%);transition:transform .25s ease;overflow-y:auto;padding:16px 16px 34px}
+#calligPanel.open{transform:translateX(0)}
+#calligPanel h2{margin:2px 0 4px;font-size:24px}
+#calligPanel h3{margin:20px 0 8px;font-size:16px}
+#calligPanel p{line-height:1.5;color:#3c465c;margin:6px 0}
+.penCard{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 12px;margin:9px 0}
+.penCard.active{border-color:var(--accent);background:var(--accent2)}
+.penCard .penTitle{font-size:19px;font-weight:900}
+.penCard .penTitle .ar{font-size:24px;margin-left:8px}
+.penCard .penDesc{font-size:13px;color:var(--muted);line-height:1.45;margin:2px 0 6px}
+.penCard canvas{display:block;width:100%;height:74px;background:#fffdf5;border:1px solid var(--line);border-radius:10px}
+.calRow{display:flex;align-items:center;gap:9px;margin:11px 0}
+.calRow label{flex:0 0 118px;font-weight:750;font-size:13px;line-height:1.25}
+.calRow input[type=range]{flex:1;width:auto}
+.calRow .calVal{flex:0 0 52px;text-align:right;font-weight:850;font-size:13px}
+.nibSizes{display:flex;gap:7px;flex-wrap:wrap}
+.nibSizes button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;min-height:44px;padding:7px 15px;font-weight:800}
+.nibSizes button.active{background:var(--accent);border-color:var(--accent);color:#fff}
 @media print{.topbar,.props,.toolbar,.pagesBar,.zoomBar,.hint{display:none!important}main{display:block}.stageWrap{height:100vh}}
 </style>
 </head>
 <body>
 <div id="errorPanel" role="alert"></div>
 <header class="topbar">
-  <div class="brand">🧑‍🏫 Whiteboard<small>iPad v2.1 · Paint Brush · fixed pen size · offline</small></div>
+  <div class="brand">🧑‍🏫 Whiteboard<small>iPad v2.2 · Nastaliq · Thuluth · Diwani · offline</small></div>
   <input id="boardName" aria-label="Board name" value="My Whiteboard">
   <span class="saveStatus" id="saveStatus">Ready</span>
   <div class="spacer"></div>
@@ -131,9 +151,10 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 </header>
 
 <section class="props" aria-label="Drawing settings">
+  <button class="btn" id="calligOpenBtn" title="Nastaliq, Thuluth and Diwani calligraphy pens — fine-tune each nib">🖋️ Calligraphy</button>
   <button class="btn mixBtnTop" id="mixOpenBtn" title="Mix 2 or more colors and see the resultant color">🎨 Mix colors</button>
   <div class="propGroup"><label>Colour</label><div class="swatches" id="swatches"></div><input type="color" id="colorInput" value="#172033" title="Custom colour"></div>
-  <div class="propGroup"><label for="widthRange">Brush size</label><button class="sizeStep" id="widthMinus" title="Smaller brush" aria-label="Smaller brush">−</button><input type="range" id="widthRange" min="1" max="40" step="1" value="4" title="Brush size — stays exactly as set until you change it"><button class="sizeStep" id="widthPlus" title="Bigger brush" aria-label="Bigger brush">+</button><span class="valueBadge" id="widthVal">4</span><span id="brushPreviewWrap" title="Actual brush size"><span id="brushPreview"></span></span></div>
+  <div class="propGroup"><label for="widthRange">Brush size</label><button class="sizeStep" id="widthMinus" title="Smaller brush" aria-label="Smaller brush">−</button><input type="range" id="widthRange" min="1" max="72" step="1" value="4" title="Brush size — stays exactly as set until you change it"><button class="sizeStep" id="widthPlus" title="Bigger brush" aria-label="Bigger brush">+</button><span class="valueBadge" id="widthVal">4</span><span id="brushPreviewWrap" title="Actual brush size"><span id="brushPreview"></span></span></div>
   <div class="propGroup"><label for="fontRange">Text size</label><input type="range" id="fontRange" min="14" max="96" value="34"><span class="valueBadge" id="fontVal">34</span></div>
   <label class="check"><input type="checkbox" id="fillCheck"> Fill shape</label>
   <label class="check"><input type="checkbox" id="dashCheck"> Dashed</label>
@@ -228,6 +249,33 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   </div>
 </aside>
 
+
+<aside id="calligPanel" aria-label="Calligraphy pens">
+  <button class="btn mixClose" id="calligCloseBtn">✕ Close</button>
+  <h2>🖋️ Calligraphy Pens</h2>
+  <p>Three qalam pens. Like a real reed pen, the <b>thick and thin</b> come from the
+     <b>direction you move</b> against a steady nib angle — not from pressing harder.
+     <b>Brush size = nib width</b>, exactly as set. A single tap stamps a rhombic dot (<i>nuqta</i>).</p>
+  <div id="penCards"></div>
+
+  <h3 id="calSettingsTitle">Fine-tune this pen</h3>
+  <div id="calSliders"></div>
+  <p style="font-size:13px;color:var(--muted)">Lower nib angle = thinner horizontal strokes.
+     More taper = needle-like stroke ends. Wrist turn lets the nib rotate a little through curves.
+     Pressure is off by default so the size stays precise; raise it only if you want Pencil pressure to swell the nib.</p>
+
+  <h3>Nib width (Brush size)</h3>
+  <div class="nibSizes" id="nibSizes"></div>
+  <p style="font-size:13px;color:var(--muted)">Try 24–36 for lettering. Your size never changes by itself —
+     these buttons only work when you tap them.</p>
+
+  <div class="mixActions">
+    <button class="btn primary wide" id="calStartBtn">Start writing</button>
+    <button class="btn" id="calPracticeBtn">Add practice page</button>
+    <button class="btn" id="calResetBtn">Reset this pen</button>
+  </div>
+</aside>
+
 <div class="modalBack" id="modalBack"><div class="modal" role="dialog" aria-modal="true">
   <h2 id="modalTitle">Whiteboard</h2><div id="modalBody"></div>
   <div class="modalActions"><button class="btn" id="modalCancel">Cancel</button><button class="btn primary" id="modalOk">OK</button></div>
@@ -264,6 +312,16 @@ function starterProject(){
     {id:uid(),type:"text",x:330,y:325,w:180,h:45,text:"Yellow",color:"#172033",fontSize:28},
     {id:uid(),type:"text",x:590,y:345,w:180,h:45,text:"Green",color:"#159947",fontSize:32},
     {id:uid(),type:"text",x:70,y:430,w:980,h:150,text:"Tap 🎨 Mix colors at the top, add 2 or more colors, and change their parts.\nOr choose the 🖌️ Paint brush and paint one color over another on this page.",color:"#3c465c",fontSize:29}
+  ]},
+  {id:uid(),name:"Calligraphy",bg:"#fffdf5",pattern:"plain",view:{x:0,y:0,zoom:1},objects:[
+    {id:uid(),type:"text",x:70,y:40,w:980,h:80,text:"🖋️ Calligraphy — Nastaliq · Thuluth · Diwani",color:"#172033",fontSize:42},
+    {id:uid(),type:"text",x:70,y:125,w:980,h:95,text:"Pick a pen in the menu bar, set Brush size to 24–36 (that is the nib width), and write.\nThick and thin come from direction, like a qalam. Tap once for a rhombic dot. Fine-tune in 🖋️ Calligraphy (top).",color:"#3c465c",fontSize:27},
+    {id:uid(),type:"text",x:70,y:245,w:300,h:55,text:"Nastaliq نستعلیق",color:"#7b2d8b",fontSize:34},
+    {id:uid(),type:"stroke",tool:"callig",script:"nastaliq",color:"#7b2d8b",width:26,callig:{angle:16,edge:.10,smoothing:.55,taper:.60,follow:.22,pressure:0},points:[[430,285,.5],[520,250,.5],[620,255,.5],[710,300,.5],[790,350,.5]]},
+    {id:uid(),type:"text",x:70,y:395,w:300,h:55,text:"Thuluth الثلث",color:"#172033",fontSize:34},
+    {id:uid(),type:"stroke",tool:"callig",script:"thuluth",color:"#172033",width:26,callig:{angle:27,edge:.08,smoothing:.30,taper:.18,follow:0,pressure:0},points:[[430,435,.5],[520,400,.5],[620,405,.5],[710,450,.5],[790,500,.5]]},
+    {id:uid(),type:"text",x:70,y:545,w:300,h:55,text:"Diwani الديواني",color:"#0f766e",fontSize:34},
+    {id:uid(),type:"stroke",tool:"callig",script:"diwani",color:"#0f766e",width:26,callig:{angle:40,edge:.24,smoothing:.70,taper:.38,follow:.38,pressure:0},points:[[430,585,.5],[520,550,.5],[620,555,.5],[710,600,.5],[790,650,.5]]}
   ]}]};
 }
 let project=starterProject();
@@ -277,7 +335,7 @@ function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show")
 
 /* ---------- Tools ---------- */
 const TOOLS=[
- ["select","↖","Select"],["pan","✋","Move"],["pen","✏️","Pen"],["mixbrush","🖌️","Paint brush"],["marker","🖊️","Marker"],["highlighter","🖍️","Highlight"],["mixlab","🎨","Mix colors"],["eraser","⌫","Eraser"],null,
+ ["select","↖","Select"],["pan","✋","Move"],["pen","✏️","Pen"],["mixbrush","🖌️","Paint brush"],null,["nastaliq","ن","Nastaliq pen"],["thuluth","ث","Thuluth pen"],["diwani","د","Diwani pen"],null,["marker","🖊️","Marker"],["highlighter","🖍️","Highlight"],["mixlab","🎨","Mix colors"],["eraser","⌫","Eraser"],null,
  ["line","╱","Line"],["arrow","➜","Arrow"],["rect","▭","Box"],["ellipse","○","Circle"],["triangle","△","Triangle"],["diamond","◇","Diamond"],null,
  ["text","T","Text"],["sticky","🗒️","Sticky"],["image","🖼️","Image"],["laser","🔴","Pointer"]
 ];
@@ -291,8 +349,8 @@ function buildToolbar(){
     bar.appendChild(b);
   });
 }
-const HINTS={select:"Tap an object to select it. Drag to move; drag its blue corner to resize. Double-click text to edit.",pan:"Drag to move around the board. Pinch or use + / − to zoom.",pen:"Pen draws at exactly the Brush size set above — it never changes by itself.",marker:"Marker draws at exactly the Brush size set above.",highlighter:"Highlighter is transparent, good over text, at exactly the Brush size set above.",eraser:"Drag over an object to erase the whole object. Undo can bring it back.",text:"Tap where the text should start. Urdu and Arabic are detected automatically.",sticky:"Tap to place a sticky note, then type. Double-click it later to edit.",laser:"Pointer leaves a temporary red trail for presenting. It is not saved.",mixbrush:"Paint brush: paint with any colour at exactly the Brush size set above. Where you paint over another colour, the two mix normally — yellow over blue turns green.",pick:"Tap any color on the board to add it to the mixing pot."};
-function setTool(t){tool=t;canvas.dataset.tool=t;$("hint").textContent=HINTS[t]||"Drag on the board to draw the shape. Hold Shift for a square or circle.";buildToolbar()}
+const HINTS={select:"Tap an object to select it. Drag to move; drag its blue corner to resize. Double-click text to edit.",pan:"Drag to move around the board. Pinch or use + / − to zoom.",pen:"Pen draws at exactly the Brush size set above — it never changes by itself.",marker:"Marker draws at exactly the Brush size set above.",highlighter:"Highlighter is transparent, good over text, at exactly the Brush size set above.",eraser:"Drag over an object to erase the whole object. Undo can bring it back.",text:"Tap where the text should start. Urdu and Arabic are detected automatically.",sticky:"Tap to place a sticky note, then type. Double-click it later to edit.",laser:"Pointer leaves a temporary red trail for presenting. It is not saved.",mixbrush:"Paint brush: paint with any colour at exactly the Brush size set above. Where you paint over another colour, the two mix normally — yellow over blue turns green.",pick:"Tap any color on the board to add it to the mixing pot.",nastaliq:"Nastaliq pen: flowing, tapered strokes. Brush size is the nib width — try 24–36. Tap for a rhombic dot.",thuluth:"Thuluth pen: firm, high-contrast strokes, steady nib angle. Brush size is the nib width — try 24–36. Tap for a rhombic dot.",diwani:"Diwani pen: round, flowing curves, the nib turns a little with your wrist. Brush size is the nib width — try 24–36. Tap for a rhombic dot."};
+function setTool(t){tool=t;canvas.dataset.tool=t;$("hint").textContent=HINTS[t]||"Drag on the board to draw the shape. Hold Shift for a square or circle.";if(typeof CALLIG!=="undefined"&&CALLIG[t]){calligScript=t;renderCalligPanel()}buildToolbar()}
 
 /* ---------- Colours / properties ---------- */
 const BASE_PALETTE=["#172033","#e8261a","#f5821f","#ffd400","#159947","#00a9a5","#2456d6","#7b2d8b","#f28bb4","#7a4a21","#8a8f98","#ffffff"];
@@ -314,7 +372,7 @@ function updateBrushPreview(){
   if(p){p.style.width=d+"px";p.style.height=d+"px";p.style.background=color}
 }
 function setBrushSize(v){
-  strokeWidth=clamp(Math.round(v)||1,1,40);
+  strokeWidth=clamp(Math.round(v)||1,1,72); /* for calligraphy pens this is the exact nib width */
   $("widthRange").value=strokeWidth;$("widthVal").textContent=String(strokeWidth);updateBrushPreview();
 }
 $("widthRange").addEventListener("input",e=>setBrushSize(+e.target.value));
@@ -349,7 +407,7 @@ function loadSaved(){
 
 /* ---------- Geometry / drawing objects ---------- */
 function bounds(o){
-  if(o.type==="stroke"){let xs=o.points.map(p=>p[0]),ys=o.points.map(p=>p[1]);let x=Math.min(...xs),y=Math.min(...ys);return{x:x-8,y:y-8,w:Math.max(...xs)-x+16,h:Math.max(...ys)-y+16}}
+  if(o.type==="stroke"){let xs=o.points.map(p=>p[0]),ys=o.points.map(p=>p[1]);let x=Math.min(...xs),y=Math.min(...ys);const pad=Math.max(8,(o.width||4)/2+4);return{x:x-pad,y:y-pad,w:Math.max(...xs)-x+pad*2,h:Math.max(...ys)-y+pad*2}}
   return{x:Math.min(o.x,o.x+o.w),y:Math.min(o.y,o.y+o.h),w:Math.abs(o.w),h:Math.abs(o.h)};
 }
 function isRTL(text){return /[\u0590-\u08FF]/.test((text||"").trim().slice(0,20))}
@@ -377,7 +435,9 @@ function drawTextBlock(c,o,pad){
 }
 function drawObject(c,o){
   c.save();
-  if(o.type==="stroke"){
+  if(o.type==="stroke"&&o.tool==="callig"){
+    drawCalligraphyStroke(c,o);
+  }else if(o.type==="stroke"){
     c.strokeStyle=o.color;c.lineCap=o.tool==="highlighter"?"square":"round";c.lineJoin="round";
     c.globalAlpha=o.tool==="highlighter"?.34:(o.tool==="marker"?.88:1);
     const pts=o.points;
@@ -486,7 +546,7 @@ canvas.addEventListener("pointerdown",e=>{
   if(e.pointerType==="pen"&&!pencilSeen){pencilSeen=true;$("pencilOnlyCheck").checked=true;
     setTimeout(()=>toast("Apple Pencil detected: pencil draws, finger moves the board. Untick that option if you want to draw with your finger."),60)}
   canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if($("pencilOnlyCheck").checked&&e.pointerType==="touch"&&["pen","marker","highlighter","mixbrush","eraser","line","arrow","rect","ellipse","triangle","diamond","laser"].includes(tool)){
+  if($("pencilOnlyCheck").checked&&e.pointerType==="touch"&&["pen","marker","highlighter","mixbrush","nastaliq","thuluth","diwani","eraser","line","arrow","rect","ellipse","triangle","diamond","laser"].includes(tool)){
     const s=screenPos(e);drag={kind:"pan",sx:s.x,sy:s.y,vx:view().x,vy:view().y};return;
   }
   if(pointers.size===2){const pts=[...pointers.values()];pinch={d:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),cx:(pts[0].x+pts[1].x)/2,cy:(pts[0].y+pts[1].y)/2,view:clone(view())};drag=null;currentObj=null;render();return}
@@ -494,12 +554,16 @@ canvas.addEventListener("pointerdown",e=>{
   const p=worldPos(e);
   if(tool==="pick"){pickColorAt(p);return}
   if(tool==="laser"){laser=[{x:p.x,y:p.y,t:Date.now()}];drag={kind:"laser"};render();return}
-  if(["pen","marker","highlighter","mixbrush"].includes(tool)){
+  if(["pen","marker","highlighter","mixbrush","nastaliq","thuluth","diwani"].includes(tool)){
     pushHistory();
-    const w=strokeWidth; /* Pen, Paint brush, Marker, Highlighter: exactly the Brush size set above */
+    const w=strokeWidth; /* exactly the Brush size set above; for calligraphy, the nib width */
     const base=tool==="mixbrush"?makeBaseCanvas():null;
     const firstColor=tool==="mixbrush"?mixedBrushColor(p,base):undefined;
-    currentObj={id:uid(),type:"stroke",tool:tool,color:color,width:w,points:[[p.x,p.y,e.pressure||.5,firstColor]]};
+    const isCallig=!!CALLIG[tool];
+    currentObj=isCallig
+      ?{id:uid(),type:"stroke",tool:"callig",script:tool,color:color,width:w,
+        callig:clone(CALLIG[tool].settings),points:[[p.x,p.y,e.pressure||.5]]}
+      :{id:uid(),type:"stroke",tool:tool,color:color,width:w,points:[[p.x,p.y,e.pressure||.5,firstColor]]};
     drag={kind:"draw",base:base};render();return;
   }
   if(["line","arrow","rect","ellipse","triangle","diamond"].includes(tool)){
@@ -534,10 +598,19 @@ canvas.addEventListener("pointermove",e=>{
   if(!drag)return;const p=worldPos(e);
   if(drag.kind==="pan"){const s=screenPos(e);view().x=drag.vx+s.x-drag.sx;view().y=drag.vy+s.y-drag.sy;render()}
   else if(drag.kind==="laser"){laser.push({x:p.x,y:p.y,t:Date.now()});render()}
-  else if(drag.kind==="draw"&&currentObj){const last=currentObj.points[currentObj.points.length-1];
-    if(Math.hypot(p.x-last[0],p.y-last[1])>1.2/view().zoom){
-      const ptColor=currentObj.tool==="mixbrush"?mixedBrushColor(p,drag.base):undefined;
-      currentObj.points.push([p.x,p.y,e.pressure||.5,ptColor]);render()}}
+  else if(drag.kind==="draw"&&currentObj){
+    /* use every Pencil point the iPad reports, for a precise path */
+    const events=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
+    let added=false;
+    events.forEach(ev=>{
+      const q=worldPos(ev),last=currentObj.points[currentObj.points.length-1];
+      if(Math.hypot(q.x-last[0],q.y-last[1])>1.2/view().zoom){
+        const ptColor=currentObj.tool==="mixbrush"?mixedBrushColor(q,drag.base):undefined;
+        currentObj.points.push([q.x,q.y,ev.pressure||.5,ptColor]);added=true;
+      }
+    });
+    if(added)render();
+  }
   else if(drag.kind==="shape"&&currentObj){
     let dx=p.x-drag.sx,dy=p.y-drag.sy;
     if(e.shiftKey){if(["line","arrow"].includes(currentObj.kind)){const ang=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4),len=Math.hypot(dx,dy);dx=len*Math.cos(ang);dy=len*Math.sin(ang)}
@@ -660,8 +733,8 @@ function renderPages(){
 }
 function renamePage(i){askInput("Rename page","Page name",project.pages[i].name,val=>{if(val.trim()){pushHistory();project.pages[i].name=val.trim();renderPages();scheduleSave()}})}
 function syncPageControls(){$("patternSelect").value=page().pattern||"grid";$("bgInput").value=page().bg||"#ffffff"}
-function syncUIFromProject(){$("boardName").value=project.name||"My Whiteboard";document.title=(project.name||"Whiteboard")+" — Whiteboard iPad v2.1";syncPageControls();renderPages();updateSelectionUI()}
-$("boardName").addEventListener("input",e=>{project.name=e.target.value;document.title=project.name+" — Whiteboard iPad v2.1";scheduleSave()});
+function syncUIFromProject(){$("boardName").value=project.name||"My Whiteboard";document.title=(project.name||"Whiteboard")+" — Whiteboard iPad v2.2";syncPageControls();renderPages();updateSelectionUI()}
+$("boardName").addEventListener("input",e=>{project.name=e.target.value;document.title=project.name+" — Whiteboard iPad v2.2";scheduleSave()});
 
 /* ---------- Selection actions / templates ---------- */
 $("deleteBtn").onclick=deleteSelected;
@@ -794,11 +867,12 @@ function askConfirm(title,msg,cb){openModal(title,"<p>"+msg+"</p>","Yes, continu
 function askInput(title,label,value,cb){openModal(title,'<p><label>'+label+'</label></p><input type="text" value="'+String(value).replace(/"/g,"&quot;")+'">',"Save",cb)}
 $("helpBtn").onclick=()=>{
   const storage=(()=>{try{localStorage.setItem("__wb_test","1");localStorage.removeItem("__wb_test");return "available"}catch(e){return "not available"}})();
-  openModal("Whiteboard help — v2.1 Paint Brush",
+  openModal("Whiteboard help — v2.2 Calligraphy Pens",
    "<p><b>Everything works offline.</b> Your board autosaves in this browser on this device. For a permanent backup, or to move a board between PC and phone, use <b>Project</b> to download it and <b>Open</b> to load it again.</p>"+
    '<div class="helpGrid"><span><b>P</b> Pen</span><span><b>V</b> Select</span><span><b>T</b> Text</span><span><b>N</b> Sticky note</span><span><b>E</b> Eraser</span><span><b>Space + drag</b> Move board</span><span><b>Ctrl+Z / Ctrl+Y</b> Undo / redo</span><span><b>Ctrl+D</b> Duplicate</span><span><b>Delete</b> Delete selected</span><span><b>Ctrl+wheel / pinch</b> Zoom</span><span><b>Double-click text</b> Edit it</span><span><b>Paste / drop image</b> Add image</span></div>'+
    "<p><b>iPad:</b> when Apple Pencil is first used, “Pencil draws, finger moves” switches on, so your palm and finger will not make stray marks. PNG, PDF and Project open the iPad share sheet, where you can choose <b>Save to Files</b>. If you opened this from the Files preview and autosave is unavailable, keep a Project backup after each session.</p>"+
    "<p><b>🎨 Color Mixing:</b> tap <b>Mix colors</b> (top) to mix 2 or more colors by parts and see the resultant color — Paint mode mixes like real paint (blue + yellow = green), Light mode mixes like coloured light (red + green = yellow), and Average is the plain screen average (blue + yellow = grey), shown for comparison. The <b>🖌️ Paint brush</b> in the menu bar paints with any colour and mixes on the board itself: paint one color over another and they blend where they meet. <b>Brush size</b> is exact for Pen, Paint brush, Marker and Highlighter, and stays as you set it until you change it — selecting something never changes your colour or size. To recolour something already drawn, select it and tap <b>Apply to selected</b>.</p>"+
+   "<p><b>🖋️ Calligraphy pens:</b> <b>Nastaliq</b> (flowing, tapered), <b>Thuluth</b> (firm, high contrast) and <b>Diwani</b> (round, flowing) are in the menu bar. Each is a broad-edge qalam nib: thick and thin come from the direction you move, and Brush size is the exact nib width (try 24–36). Tap once for a rhombic dot. Open <b>Calligraphy</b> at the top to fine-tune nib angle, edge, smoothing, taper and wrist turn for each pen, with a live preview.</p>"+
    "<p>Urdu and Arabic text is detected and shown right-to-left. On a phone, use the tool row at the bottom; two fingers move and zoom the board.</p>"+
    "<p style='color:#667085;font-size:13px'>Check: opened as <b>"+location.protocol+"</b> · autosave storage <b>"+storage+"</b> · touch points <b>"+(navigator.maxTouchPoints||0)+"</b>. If autosave says “not available”, keep Project backups.</p>",
    "Close",null,false);
@@ -820,6 +894,7 @@ document.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&k==="s"){e.preventDefault();scheduleSave();toast("Saved on this device");return}
   if(k==="delete"||k==="backspace"){deleteSelected();return}
   if(k==="escape"&&$("mixPanel").classList.contains("open")){closeMixPanel();return}
+  if(k==="escape"&&$("calligPanel").classList.contains("open")){closeCalligPanel();return}
   const map={v:"select",p:"pen",b:"mixbrush",m:"marker",h:"highlighter",e:"eraser",t:"text",n:"sticky",l:"laser",x:"mixbrush"};
   if(map[k])setTool(map[k]);
   if(k==="+"||k==="=")zoomAt(cssW/2,cssH/2,view().zoom*1.2);
@@ -1145,10 +1220,255 @@ function pickColorAt(p){
   openMixPanel();
 }
 
+
+/* ============================================================
+   CALLIGRAPHY PENS — Nastaliq, Thuluth, Diwani
+   A qalam is a broad, flat nib held at a steady angle. The ink mark is
+   the area the nib edge sweeps: moving across the edge gives the full
+   nib width, moving along it gives a hairline. So thick/thin comes
+   from direction, not pressure. Each script differs in nib angle,
+   edge thickness (contrast), smoothing, taper (needle ends) and
+   wrist turn (the nib rotating a little through curves).
+   Nib width is exactly the Brush size; nothing changes it by itself.
+   ============================================================ */
+const CALLIG={
+  nastaliq:{name:"Nastaliq",arabic:"نستعلیق",dots:4,
+    desc:"Flowing, cascading strokes with needle-tapered ends (tash'ir) and a slight turn of the pen (charkhesh). For Urdu and Persian.",
+    settings:{angle:16,edge:.10,smoothing:.55,taper:.60,follow:.22,pressure:0}},
+  thuluth:{name:"Thuluth",arabic:"الثلث",dots:7,
+    desc:"Firm, monumental, high-contrast strokes with a steady nib angle and crisp terminals. Alif about 7 dots.",
+    settings:{angle:27,edge:.08,smoothing:.30,taper:.18,follow:0,pressure:0}},
+  diwani:{name:"Diwani",arabic:"الديواني",dots:6,
+    desc:"Round, flowing, interlacing curves; softer contrast and the nib turns with the wrist. Ottoman chancery hand.",
+    settings:{angle:40,edge:.24,smoothing:.70,taper:.38,follow:.38,pressure:0}}
+};
+const CALLIG_DEFAULTS=clone(CALLIG);
+let calligScript="nastaliq";
+try{
+  const saved=JSON.parse(localStorage.getItem("ilyas-whiteboard-callig-v1")||"null");
+  if(saved)Object.keys(CALLIG).forEach(k=>{
+    if(saved[k])Object.keys(CALLIG[k].settings).forEach(f=>{
+      if(typeof saved[k][f]==="number"&&isFinite(saved[k][f]))CALLIG[k].settings[f]=saved[k][f];
+    });
+  });
+}catch(e){}
+function saveCalligSettings(){
+  try{localStorage.setItem("ilyas-whiteboard-callig-v1",JSON.stringify(
+    Object.fromEntries(Object.keys(CALLIG).map(k=>[k,CALLIG[k].settings]))))}catch(e){}
+}
+const DEG=Math.PI/180;
+function angleDiff180(a,b){ /* smallest difference between two line angles, degrees */
+  let d=(a-b)%180;if(d>90)d-=180;if(d<-90)d+=180;return d;
+}
+/* Effective stroke width when moving in direction dirDeg (screen degrees,
+   0 = right, 90 = down) with these settings and nib width W. */
+function calligWidthAt(dirDeg,st,W){
+  const diff=Math.abs(angleDiff180(dirDeg,st.angle))*DEG;
+  return W*Math.abs(Math.sin(diff))+W*st.edge*Math.abs(Math.cos(diff));
+}
+function smoothCalligPath(pts,smoothing){
+  let path=pts.map(p=>[p[0],p[1],p[2]==null?.5:p[2]]);
+  if(path.length<3||smoothing<=0.01)return path;
+  const iters=smoothing<.25?1:(smoothing<.6?2:3),t=.10+smoothing*.18;
+  for(let it=0;it<iters;it++){
+    const out=[path[0]];
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i];
+      out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]);
+      out.push([a[0]+(b[0]-a[0])*(1-t),a[1]+(b[1]-a[1])*(1-t),a[2]+(b[2]-a[2])*(1-t)]);
+    }
+    out.push(path[path.length-1]);path=out;
+    if(path.length>4000)break;
+  }
+  return path;
+}
+function resamplePath(path,step){
+  if(path.length<2)return path.slice();
+  const out=[path[0]];let carry=0;
+  for(let i=1;i<path.length;i++){
+    let a=path[i-1];const b=path[i];
+    let seg=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    while(carry+seg>=step&&seg>0){
+      const t=(step-carry)/seg;
+      const p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+      out.push(p);a=p;seg=Math.hypot(b[0]-a[0],b[1]-a[1]);carry=0;
+      if(out.length>3000)return out;
+    }
+    carry+=seg;
+  }
+  const last=path[path.length-1],prev=out[out.length-1];
+  if(Math.hypot(last[0]-prev[0],last[1]-prev[1])>0.01)out.push(last);
+  return out;
+}
+/* Build the swept-nib ribbon for a stroke. Returns the resampled centre
+   path plus left/right nib-edge points and per-point width factors. */
+function calligRibbon(points,st,W){
+  const smoothed=smoothCalligPath(points,st.smoothing);
+  const step=clamp(W*.07,1,4);
+  const path=resamplePath(smoothed,step);
+  const dist=[0];
+  for(let i=1;i<path.length;i++)
+    dist.push(dist[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));
+  const total=dist[dist.length-1]||0,taperDist=Math.max(1,W*1.6);
+  const left=[],right=[],factors=[];
+  for(let i=0;i<path.length;i++){
+    const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)];
+    const dir=Math.atan2(b[1]-a[1],b[0]-a[0])/DEG;
+    /* wrist turn: nib angle rotates a little toward square-on to travel */
+    const effAngle=st.angle+st.follow*angleDiff180(dir+90,st.angle);
+    let f=1;
+    if(st.taper>0&&total>0){
+      const endF=1-st.taper*.85;
+      const sf=endF+(1-endF)*Math.min(1,dist[i]/taperDist);
+      const ef=endF+(1-endF)*Math.min(1,(total-dist[i])/taperDist);
+      f=Math.min(sf,ef);
+    }
+    if(st.pressure>0)f*=clamp(1+st.pressure*((path[i][2]==null?.5:path[i][2])-.5),.45,1.6);
+    factors.push(f);
+    const ux=Math.cos(effAngle*DEG),uy=Math.sin(effAngle*DEG),half=W*f/2;
+    left.push([path[i][0]-ux*half,path[i][1]-uy*half]);
+    right.push([path[i][0]+ux*half,path[i][1]+uy*half]);
+  }
+  return{path,left,right,factors,total};
+}
+function drawCalligraphyStroke(c,o){
+  const st=o.callig||CALLIG[o.script||"thuluth"].settings,W=o.width||24;
+  c.save();c.fillStyle=o.color;c.strokeStyle=o.color;c.globalAlpha=1;
+  const pts=o.points;
+  const span=pts.length>1?Math.hypot(pts[pts.length-1][0]-pts[0][0],pts[pts.length-1][1]-pts[0][1]):0;
+  if(pts.length===1||span<W*.18){
+    /* a tap stamps the rhombic nuqta dot of this nib */
+    const p=pts[0],a=st.angle*DEG,ux=Math.cos(a),uy=Math.sin(a),vx=-uy,vy=ux;
+    const L=W/2,D=W*.34;
+    c.beginPath();
+    c.moveTo(p[0]+ux*L,p[1]+uy*L);c.lineTo(p[0]+vx*D,p[1]+vy*D);
+    c.lineTo(p[0]-ux*L,p[1]-uy*L);c.lineTo(p[0]-vx*D,p[1]-vy*D);
+    c.closePath();c.fill();c.restore();return;
+  }
+  const r=calligRibbon(pts,st,W);
+  /* swept nib edge, filled quad by quad so sharp turns leave no holes */
+  for(let i=1;i<r.path.length;i++){
+    c.beginPath();
+    c.moveTo(r.left[i-1][0],r.left[i-1][1]);c.lineTo(r.right[i-1][0],r.right[i-1][1]);
+    c.lineTo(r.right[i][0],r.right[i][1]);c.lineTo(r.left[i][0],r.left[i][1]);
+    c.closePath();c.fill();
+  }
+  /* nib edge thickness: the hairline the edge itself leaves */
+  c.lineCap="round";c.lineJoin="round";
+  for(let i=1;i<r.path.length;i++){
+    c.lineWidth=Math.max(.7,W*st.edge*Math.min(r.factors[i-1],r.factors[i]));
+    c.beginPath();c.moveTo(r.path[i-1][0],r.path[i-1][1]);c.lineTo(r.path[i][0],r.path[i][1]);c.stroke();
+  }
+  c.restore();
+}
+
+/* ---------- Calligraphy panel ---------- */
+const CAL_SLIDERS=[
+ ["angle","Nib angle",-70,70,1,v=>Math.round(v)+"°"],
+ ["edge","Edge thickness",2,40,1,v=>Math.round(v)+"%"],
+ ["smoothing","Smoothing",0,90,1,v=>Math.round(v)+"%"],
+ ["taper","Taper (needle ends)",0,90,1,v=>Math.round(v)+"%"],
+ ["follow","Wrist turn",0,70,1,v=>Math.round(v)+"%"],
+ ["pressure","Pencil pressure",0,60,1,v=>Math.round(v)+"%"]
+];
+function openCalligPanel(){$("calligPanel").classList.add("open");renderCalligPanel()}
+function closeCalligPanel(){$("calligPanel").classList.remove("open")}
+function calSamplePoints(w,h){
+  /* one flowing stroke: down, bowl curve, sweep up — shows thick/thin */
+  const pts=[],n=46;
+  for(let i=0;i<=n;i++){
+    const t=i/n;
+    pts.push([26+t*(w-52),h*.30+Math.sin(t*Math.PI*1.25)*h*.34+t*h*.10,.5]);
+  }
+  return pts;
+}
+function drawPenPreview(cv,script){
+  const g=cv.getContext("2d");if(!g||!g.clearRect)return;
+  const w=cv.width,h=cv.height;
+  g.clearRect(0,0,w,h);
+  drawCalligraphyStroke(g,{type:"stroke",tool:"callig",script:script,color:"#172033",
+    width:21,callig:clone(CALLIG[script].settings),points:calSamplePoints(w,h)});
+}
+function renderCalligPanel(){
+  const cards=$("penCards");if(!cards)return;cards.innerHTML="";
+  Object.keys(CALLIG).forEach(k=>{
+    const pen=CALLIG[k],b=document.createElement("button");
+    b.className="penCard"+(calligScript===k?" active":"");
+    b.innerHTML='<div class="penTitle">'+pen.name+' pen<span class="ar">'+pen.arabic+'</span></div>'+
+      '<div class="penDesc">'+pen.desc+'</div>';
+    const cv=document.createElement("canvas");cv.width=680;cv.height=148;
+    b.appendChild(cv);
+    b.onclick=()=>{calligScript=k;setTool(k);renderCalligPanel();
+      toast(pen.name+" pen selected — Brush size is the nib width")};
+    cards.appendChild(b);drawPenPreview(cv,k);
+  });
+  $("calSettingsTitle").textContent="Fine-tune the "+CALLIG[calligScript].name+" pen";
+  const box=$("calSliders");box.innerHTML="";
+  const st=CALLIG[calligScript].settings;
+  CAL_SLIDERS.forEach(([field,label,min,max,step,fmt])=>{
+    const row=document.createElement("div");row.className="calRow";
+    const lab=document.createElement("label");lab.textContent=label;
+    const range=document.createElement("input");range.type="range";
+    range.min=min;range.max=max;range.step=step;
+    range.value=field==="angle"?st[field]:Math.round(st[field]*100);
+    range.setAttribute("aria-label",label);
+    const val=document.createElement("span");val.className="calVal";val.textContent=fmt(+range.value);
+    range.addEventListener("input",()=>{
+      const v=+range.value;
+      st[field]=field==="angle"?v:v/100;
+      val.textContent=fmt(v);saveCalligSettings();
+      /* refresh previews only, so the slider keeps focus under the finger */
+      [...cards.children].forEach((card,i)=>{
+        const cv=card.querySelector("canvas");
+        if(cv)drawPenPreview(cv,Object.keys(CALLIG)[i]);
+      });
+    });
+    row.append(lab,range,val);box.appendChild(row);
+  });
+  const sizes=$("nibSizes");sizes.innerHTML="";
+  [12,18,24,32,40,52].forEach(v=>{
+    const b=document.createElement("button");b.textContent=String(v);
+    b.className=strokeWidth===v?"active":"";
+    b.onclick=()=>{setBrushSize(v);renderCalligPanel();toast("Nib width "+v)};
+    sizes.appendChild(b);
+  });
+}
+$("calligOpenBtn").onclick=openCalligPanel;
+$("calligCloseBtn").onclick=closeCalligPanel;
+$("calStartBtn").onclick=()=>{closeCalligPanel();setTool(calligScript);
+  toast(CALLIG[calligScript].name+" pen ready — nib width "+strokeWidth)};
+$("calResetBtn").onclick=()=>{
+  CALLIG[calligScript].settings=clone(CALLIG_DEFAULTS[calligScript].settings);
+  saveCalligSettings();renderCalligPanel();
+  toast(CALLIG[calligScript].name+" pen reset to its standard settings");
+};
+$("calPracticeBtn").onclick=()=>{
+  pushHistory();
+  const pen=CALLIG[calligScript],W=Math.max(10,strokeWidth);
+  const alif=W*pen.dots,objs=[];
+  objs.push({id:uid(),type:"text",x:70,y:40,w:1000,h:75,
+    text:pen.name+" practice "+pen.arabic+"  ·  nib "+W+"  ·  alif ≈ "+pen.dots+" dots",
+    color:"#172033",fontSize:38});
+  objs.push({id:uid(),type:"text",x:70,y:118,w:1000,h:60,
+    text:"بسم الله الرحمن الرحيم",color:"rgba(23,32,51,.28)",fontSize:64});
+  for(let row=0;row<3;row++){
+    const base=300+row*(alif+70);
+    objs.push({id:uid(),type:"shape",kind:"line",x:70,y:base-alif,w:980,h:0,color:"#b9cdfd",width:2,fill:false,dashed:true});
+    objs.push({id:uid(),type:"shape",kind:"line",x:70,y:base,w:980,h:0,color:"#2563eb",width:2,fill:false,dashed:false});
+    for(let d=0;d<=pen.dots;d++)
+      objs.push({id:uid(),type:"shape",kind:"ellipse",x:52,y:base-d*W-4,w:8,h:8,color:"#f59e0b",width:1,fill:true,fillSolid:true,dashed:false});
+  }
+  project.pages.push({id:uid(),name:pen.name+" practice",bg:"#fffdf5",pattern:"plain",
+    view:{x:0,y:0,zoom:1},objects:objs});
+  project.current=project.pages.length-1;selectedId=null;
+  syncPageControls();renderPages();closeCalligPanel();setTool(calligScript);changed();
+  toast(pen.name+" practice page added — blue line is the baseline, dots measure the alif");
+};
+
 /* ---------- Start ---------- */
 (function init(){
   const hadSaved=loadSaved();
-  buildToolbar();buildSwatches();syncUIFromProject();updateUndo();setBrushSize(strokeWidth);resize();render();renderMixLab();
+  buildToolbar();buildSwatches();syncUIFromProject();updateUndo();setBrushSize(strokeWidth);resize();render();renderMixLab();renderCalligPanel();
   $("saveStatus").textContent=hadSaved?"Restored your saved board":"Ready · autosaves on this device";
   let storageOK=true;try{localStorage.setItem("__wb_test","1");localStorage.removeItem("__wb_test")}catch(e){storageOK=false}
   if(!storageOK)showError("Autosave storage is not available in the way this file was opened on iPad. The board still works; use Save project before closing.");
