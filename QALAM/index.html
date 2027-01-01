@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10151d">
+<title>Qalam Studio — Whiteboard & Arabic Calligraphy</title>
+<style>
+:root{--bg:#10151d;--panel:#18212c;--panel2:#202c39;--line:#344252;--ink:#edf3f7;--muted:#9aaaba;--gold:#d6ad68;--accent:#7dc9c0}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}
+button,input,select{font:inherit}button{border:1px solid var(--line);background:#253342;color:var(--ink);border-radius:11px;padding:10px 13px;cursor:pointer}button:active{transform:scale(.98)}button.primary{background:var(--gold);color:#1b1c20;border-color:var(--gold);font-weight:700}button.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:#243e43}
+.app{height:100dvh;display:flex;flex-direction:column}.top{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);background:#121a24;gap:12px}.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.3px}.mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(145deg,#e3c38c,#987344);display:grid;place-items:center;color:#1a2028;font-size:20px}.sub{font-size:11px;color:var(--muted);font-weight:500;letter-spacing:1.4px}.top-actions{display:flex;gap:7px}.workspace{display:flex;flex:1;min-height:0}.rail{width:66px;flex:none;background:#141d27;border-right:1px solid var(--line);display:flex;align-items:center;flex-direction:column;padding:12px 7px;gap:8px}.tool{width:48px;height:48px;padding:0;font-size:19px;display:grid;place-items:center}.tool small{font-size:9px;color:var(--muted)}.center{position:relative;flex:1;min-width:0;min-height:0;background:#0c1118;overflow:hidden}.board{position:absolute;inset:12px;border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 10px 40px #0005}.board canvas{width:100%;height:100%;display:block;touch-action:none}.side{width:300px;flex:none;background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:13px}.section{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px}.section h3{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--gold);margin:0 0 11px}.row{display:flex;align-items:center;gap:8px}.row.between{justify-content:space-between}.muted{color:var(--muted);font-size:12px}.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.presets button{font-size:11px;padding:9px 4px}.field{display:flex;flex-direction:column;gap:6px;margin:9px 0}.field label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}.field input[type=range]{width:100%;accent-color:var(--gold)}.field input[type=color]{width:100%;height:36px;border:0;background:transparent}.mix-slots{display:flex;gap:7px;flex-wrap:wrap}.swatch{width:34px;height:34px;border-radius:9px;border:2px solid #ffffff45;position:relative}.swatch button{position:absolute;right:-7px;top:-8px;padding:0;width:17px;height:17px;border-radius:50%;font-size:11px;background:#333}.mix-result{display:flex;align-items:center;gap:10px}.result-chip{width:48px;height:42px;border-radius:10px;border:1px solid #ffffff55}.mix-result strong{font-size:13px}.mix-result small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.swatches{display:flex;gap:7px;flex-wrap:wrap}.swatches button{width:29px;height:29px;padding:0;border-radius:50%;border:2px solid #ffffff55}.status{position:absolute;bottom:20px;left:24px;background:#121a24dd;border:1px solid #ffffff22;color:#dce6ee;padding:7px 10px;border-radius:8px;font-size:11px;pointer-events:none}.mobile-toggle{display:none}
+@media(max-width:850px){.side{width:255px}.top .sub{display:none}}
+@media(max-width:650px){.top{height:52px;padding:0 9px}.brand{font-size:14px}.top-actions button{padding:8px}.workspace{position:relative}.rail{width:54px;padding:8px 4px}.tool{width:43px;height:43px}.side{position:absolute;z-index:5;right:0;top:0;bottom:0;width:min(290px,85vw);box-shadow:-12px 0 30px #0007;transform:translateX(105%);transition:transform .2s}.side.open{transform:translateX(0)}.board{inset:7px}.status{bottom:12px;left:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="mark">ق</div><div>QALAM STUDIO<div class="sub">WHITEBOARD · PIGMENT LAB · KHATT</div></div></div>
+ <div class="top-actions"><button id="undo">↶</button><button id="redo">↷</button><button id="clear">Clear</button><button class="primary" id="save">Export PNG</button><button id="panelBtn" class="mobile-toggle">Controls</button></div>
+</header>
+<div class="workspace">
+ <nav class="rail">
+  <button class="tool active" data-tool="pen" title="Freehand pen">✎</button>
+  <button class="tool" data-tool="calligraphy" title="Arabic calligraphy">ق</button>
+  <button class="tool" data-tool="marker" title="Marker">▰</button>
+  <button class="tool" data-tool="eraser" title="Eraser">⌫</button>
+  <button class="tool" data-tool="line" title="Straight line">╱</button>
+  <button class="tool" data-tool="pan" title="Pan / move view">✥</button>
+  <div style="height:1px;background:var(--line);width:80%;margin:5px"></div>
+  <button class="tool" id="whiteBg" title="White paper">□</button>
+  <button class="tool" id="darkBg" title="Dark paper">◩</button>
+ </nav>
+ <main class="center"><div class="board" id="board"><canvas id="canvas"></canvas></div><div class="status" id="status">Apple Pencil / touch ready · Freehand</div></main>
+ <aside class="side" id="side">
+  <section class="section">
+   <h3>Ink & colour</h3>
+   <div class="row between"><label class="muted">Current ink</label><input type="color" id="ink" value="#182b45" style="width:52px;height:32px"></div>
+   <div class="swatches" id="palette"></div>
+   <div class="field"><label>Stroke width <b id="widthVal">5 px</b></label><input id="width" type="range" min="1" max="48" value="5"></div>
+   <div class="field"><label>Opacity <b id="opacityVal">100%</b></label><input id="opacity" type="range" min="10" max="100" value="100"></div>
+  </section>
+  <section class="section">
+   <h3>Arabic calligraphy nib</h3>
+   <div class="presets">
+    <button class="active" data-script="nastaleeq">Nastaliq</button><button data-script="thuluth">Thuluth</button><button data-script="diwani">Diwani</button>
+   </div>
+   <div class="field"><label>Nib angle <b id="angleVal">35°</b></label><input id="angle" type="range" min="0" max="90" value="35"></div>
+   <div class="field"><label>Pressure response <b id="pressureVal">65%</b></label><input id="pressure" type="range" min="0" max="100" value="65"></div>
+   <div class="field"><label>Curve smoothing <b id="smoothVal">72%</b></label><input id="smooth" type="range" min="0" max="100" value="72"></div>
+   <div class="field"><label>Nib contrast <b id="contrastVal">70%</b></label><input id="contrast" type="range" min="0" max="100" value="70"></div>
+   <p class="muted" id="scriptNote">Nastaliq · flowing, slanted rhythm with a flexible broad nib. Tune the angle and pressure to shape the stroke.</p>
+  </section>
+  <section class="section">
+   <h3>Pigment mixing lab</h3>
+   <p class="muted">Add two or more paint colours. The mixer uses subtractive pigment blending (not screen-light RGB averaging).</p>
+   <div class="row"><input type="color" id="mixPicker" value="#e33c32" style="height:34px;flex:1"><button id="addMix">＋ Add pigment</button></div>
+   <div class="field"><label>Mixture components</label><div class="mix-slots" id="mixSlots"></div></div>
+   <div class="mix-result"><div class="result-chip" id="mixChip"></div><div><strong id="mixHex">#000000</strong><small id="mixDesc">Resultant pigment colour</small></div></div>
+   <div class="row" style="margin-top:10px"><button class="primary" id="useMix" style="flex:1">Use mixed colour</button><button id="resetMix">Reset</button></div>
+   <div class="field"><label>Mix ratio <b id="ratioVal">Equal</b></label><input id="ratio" type="range" min="0" max="100" value="50"></div>
+  </section>
+  <section class="section">
+   <h3>Canvas</h3>
+   <div class="row"><button id="zoomOut">−</button><button id="zoomIn">＋</button><button id="fit" style="flex:1">Fit board</button></div>
+   <p class="muted">Export saves the artwork as a PNG image. The app works locally in Safari after this file is saved to your iPad.</p>
+  </section>
+ </aside>
+</div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d'),board=document.getElementById('board');
+let dpr=1,tool='pen',script='nastaleeq',ink='#182b45',width=5,opacity=1,angle=35,pressure=0.65,smoothing=.72,contrast=.7;
+let drawing=false,last=null,lineStart=null,path=[],undoStack=[],redoStack=[],bg='#ffffff',zoom=1,pan={x:0,y:0},mix=[];
+const $=id=>document.getElementById(id);
+const palettes=['#182b45','#111111','#a52a2a','#c28b2c','#237a68','#3c5caa','#8b4b88','#e5e0d5','#ffffff','#d64b3c'];
+function resize(){const r=board.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);const old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;if(old.width)old.getContext('2d').drawImage(canvas,0,0);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=bg;ctx.fillRect(0,0,r.width,r.height);if(old.width)ctx.drawImage(old,0,0,old.width,old.height,0,0,r.width,r.height)}
+new ResizeObserver(resize).observe(board);resize();
+function snapshot(){undoStack.push(canvas.toDataURL());if(undoStack.length>40)undoStack.shift();redoStack=[]}
+function restore(data){const im=new Image();im.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.clientWidth,canvas.clientHeight)};im.src=data}
+function undo(){if(!undoStack.length)return;redoStack.push(canvas.toDataURL());restore(undoStack.pop())}
+function redo(){if(!redoStack.length)return;undoStack.push(canvas.toDataURL());restore(redoStack.pop())}
+function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,p:e.pointerType==='mouse'?0.55:(e.pressure||.5)}}
+function mid(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+function drawSegment(a,b,p){ctx.save();ctx.globalAlpha=opacity;if(tool==='eraser'){ctx.globalCompositeOperation='destination-out';ctx.strokeStyle='#000';ctx.lineWidth=width*3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore();return}
+ctx.globalCompositeOperation='source-over';ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.lineCap='round';ctx.lineJoin='round';
+if(tool==='calligraphy'){const dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy)||1;const nx=Math.cos(angle*Math.PI/180),ny=Math.sin(angle*Math.PI/180);let factor=script==='thuluth'?1.25:script==='diwani'?.88:1;let pr=1-pressure+pressure*((a.p+b.p)/2);let w=width*factor*(.28+pr*.95);let c=contrast;
+const side=w*(.18+c*.82),ox=nx*side/2,oy=ny*side/2;
+ctx.lineWidth=Math.max(.6,side);ctx.beginPath();ctx.moveTo(a.x-ox,a.y-oy);ctx.lineTo(b.x-ox,b.y-oy);ctx.stroke();
+ctx.lineWidth=Math.max(.6,w*(1-c*.72));ctx.beginPath();ctx.moveTo(a.x+ox,a.y+oy);ctx.lineTo(b.x+ox,b.y+oy);ctx.stroke();
+if(script==='diwani'){ctx.globalAlpha=opacity*.25;ctx.lineWidth=Math.max(1,w*.18);ctx.beginPath();ctx.moveTo(a.x-nx*w*.5,a.y-ny*w*.5);ctx.quadraticCurveTo((a.x+b.x)/2+ny*w*.25,(a.y+b.y)/2-nx*w*.25,b.x-nx*w*.5,b.y-ny*w*.5);ctx.stroke()}
+}else{ctx.lineWidth=tool==='marker'?width*3:width;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+ctx.restore()}
+function smoothDraw(points){if(points.length<2)return;let a=points[0];for(let i=1;i<points.length;i++){let b=points[i];if(smoothing>0){let m=mid(a,b);drawSegment(a,m);a=m}else{drawSegment(a,b);a=b}}drawSegment(a,points[points.length-1])}
+canvas.addEventListener('pointerdown',e=>{if(tool==='pan')return;canvas.setPointerCapture(e.pointerId);snapshot();drawing=true;last=point(e);lineStart=last;path=[last];if(tool!=='line'){drawSegment(last,{...last,x:last.x+.01,y:last.y+.01})}});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;const raw=point(e);if(tool==='line')return;const k=1-smoothing*.72;const p={x:last.x+(raw.x-last.x)*k,y:last.y+(raw.y-last.y)*k,p:last.p+(raw.p-last.p)*k};path.push(p);drawSegment(last,p);last=p});
+canvas.addEventListener('pointerup',e=>{if(!drawing)return;const p=point(e);if(tool==='line')drawSegment(lineStart,p);drawing=false;last=null;lineStart=null;path=[]});
+canvas.addEventListener('pointercancel',()=>{drawing=false;last=null;lineStart=null;path=[]});
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));$('status').textContent='Tool · '+tool+(tool==='calligraphy'?' · '+script:'')});
+document.querySelectorAll('[data-script]').forEach(b=>b.onclick=()=>{script=b.dataset.script;tool='calligraphy';document.querySelectorAll('[data-script]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x.dataset.tool==='calligraphy'));const notes={nastaleeq:'Nastaliq · flowing, slanted rhythm with a flexible broad nib. Tune the angle and pressure to shape the stroke.',thuluth:'Thuluth · monumental, upright strokes with a stronger contrast and generous curves.',diwani:'Diwani · compact, flowing strokes with a softer edge and ornamental movement.'};$('scriptNote').textContent=notes[script];$('status').textContent='Calligraphy nib · '+script});
+function bindRange(id,fn,lab,suffix=''){const el=$(id);el.oninput=()=>{fn(+el.value);$(lab).textContent=el.value+suffix}}
+bindRange('width',v=>width=v,'widthVal',' px');bindRange('opacity',v=>opacity=v/100,'opacityVal','%');bindRange('angle',v=>angle=v,'angleVal','°');bindRange('pressure',v=>pressure=v/100,'pressureVal','%');bindRange('smooth',v=>smoothing=v/100,'smoothVal','%');bindRange('contrast',v=>contrast=v/100,'contrastVal','%');
+$('ink').oninput=e=>{ink=e.target.value};
+function renderPalette(){const p=$('palette');p.innerHTML='';palettes.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.onclick=()=>{ink=c;$('ink').value=c};p.append(b)})}renderPalette();
+function hexRgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)}
+function rgbHex(a){return '#'+a.map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0')).join('').toUpperCase()}
+// Approximate subtractive pigment mix using spectral-like absorption (Kubelka–Munk inspired).
+function pigmentMix(colors){if(!colors.length)return '#000000';let K=[0,0,0];const first=Number($('ratio').value)/100;const weights=colors.map((_,i)=>colors.length===1?1:(i===0?first:(1-first)/(colors.length-1)));colors.forEach((c,n)=>{const rgb=hexRgb(c);rgb.forEach((v,i)=>{const r=(1-v)*(1-v)/(2*Math.max(v,.025));K[i]+=r*weights[n]})});return rgbHex(K.map(k=>1+k-Math.sqrt(k*k+2*k)))}
+function updateMix(){const c=pigmentMix(mix);$('mixChip').style.background=c;$('mixHex').textContent=c;$('mixDesc').textContent=mix.length+' pigment'+(mix.length===1?'':'s')+' · subtractive blend'}
+function addMix(){if(mix.length>=8)return;mix.push($('mixPicker').value);renderMix()}
+function renderMix(){const el=$('mixSlots');el.innerHTML='';mix.forEach((c,i)=>{const s=document.createElement('div');s.className='swatch';s.style.background=c;const x=document.createElement('button');x.textContent='×';x.onclick=()=>{mix.splice(i,1);renderMix()};s.append(x);el.append(s)});updateMix()}
+$('addMix').onclick=addMix;$('resetMix').onclick=()=>{mix=[];renderMix()};$('useMix').onclick=()=>{ink=pigmentMix(mix);$('ink').value=ink;tool='pen';document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x.dataset.tool==='pen'))};
+$('ratio').oninput=e=>{$('ratioVal').textContent=e.target.value+'% first pigment';updateMix()};
+$('undo').onclick=undo;$('redo').onclick=redo;
+$('clear').onclick=()=>{if(confirm('Clear the whole board?')){snapshot();ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight)}};
+$('save').onclick=()=>{const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const o=out.getContext('2d');o.fillStyle=bg;o.fillRect(0,0,out.width,out.height);o.drawImage(canvas,0,0);const a=document.createElement('a');a.download='qalam-studio-artwork.png';a.href=out.toDataURL('image/png');a.click()};
+function setBg(c){snapshot();bg=c;ctx.fillStyle=c;ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight)}
+$('whiteBg').onclick=()=>setBg('#ffffff');$('darkBg').onclick=()=>setBg('#171b22');
+$('zoomIn').onclick=()=>{zoom=Math.min(zoom*1.15,3);board.style.transform=`scale(${zoom})`};$('zoomOut').onclick=()=>{zoom=Math.max(zoom/1.15,.5);board.style.transform=`scale(${zoom})`};$('fit').onclick=()=>{zoom=1;board.style.transform='none'};
+$('panelBtn').onclick=()=>$('side').classList.toggle('open');if(innerWidth<650)$('panelBtn').style.display='block';
+renderMix();
+})();
+</script>
+</body></html>
